@@ -42,6 +42,11 @@ dsh plugin --profile desktop add dsh-my-jira
 
 桌面端使用 `desktop` profile；安装后重启 DSH 或刷新页面。
 
+## 兼容性
+
+- 要求 DSH `^0.2.3-alpha.2` 或 `^0.3.0-0`（即 0.2.3-alpha.2 起的 0.2.x，以及 0.3.0 起的 0.3.x；已在 0.3.0-rc.4 上验证）。
+- 面板依赖 DSH 的右侧栏标签、会话标题栏插槽、`sessions` / `uiWorkspace` 客户端服务、`connection.fetch` 路由、`tools` 与 `skills` 注册；升级 DSH 前请确认这些接口仍然存在。
+
 ## 首次连接
 
 1. 打开会话右侧栏，点「添加 / 指南」→ **Jira**；
