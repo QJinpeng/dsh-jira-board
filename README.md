@@ -88,7 +88,9 @@ npm publish
 
 本仓库最初 fork 自上游 <https://github.com/kikokikoTHU/dsh-my-jira>，现已脱离 fork 网络、独立维护，不再同步上游更新。原作者与上游贡献者的版权声明保留在 `LICENSE` 中。
 
-> **命名说明**：仓库名与 npm 包名为 `dsh-jira-board`；但插件 id、宿主路由与凭据存储键仍沿用 `dsh-jira-board`（见下文结构一节）。这是刻意保留的——插件 id 一旦变更，DSH 会把它当作另一个插件，需要重新安装并重新填写 PAT，已打开的侧栏标签也会失效。
+> **命名说明**：仓库名、npm 包名、插件 id、宿主路由（`/api/dsh-jira-board/*`）与凭据存储键（`dsh-jira-board/connection`）统一为 `dsh-jira-board`。
+>
+> **从 `dsh-my-jira` 升级**：插件 id 已变，DSH 会把它当成另一个插件——需要卸载旧的那个再装新的，否则右侧栏会同时出现两个面板。凭据存储的作用域也变了，旧的 `dsh-my-jira/connection` 记录不会再被读取，**要在新面板里重新填写一次 Jira 地址与 PAT**。
 
 ## 结构
 
