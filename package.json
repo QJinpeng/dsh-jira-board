@@ -1,5 +1,5 @@
 {
-  "name": "dsh-my-jira",
+  "name": "dsh-jira-board",
   "version": "0.1.1",
   "description": "A Jira panel in the session right sidebar: a JQL issue list with project, issue type, status, priority, assignee and text filters, issue details and comments, and direct comment or status transition, read on the host through the Jira Server REST API v2.",
   "type": "module",
@@ -16,7 +16,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/QJinpeng/dsh-my-jira.git"
+    "url": "git+https://github.com/QJinpeng/dsh-jira-board.git"
   },
   "exports": {
     ".": "./index.js",

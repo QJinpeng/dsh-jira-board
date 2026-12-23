@@ -1,4 +1,4 @@
-# dsh-my-jira
+# dsh-jira-board
 
 DeepSeek Harness（DSH）的 **Jira 面板**：在会话右侧栏打开一个 Jira 标签页，用项目、issue 类型、状态、优先级、经办人和全文搜索过滤 issue，点开一条查看描述与评论，并直接发表评论或执行状态流转。所有 Jira 请求由宿主进程通过 **Jira Server / Data Center REST API v2** 完成，PAT 只保存在 DSH 凭据存储里。
 
@@ -30,14 +30,14 @@ DeepSeek Harness（DSH）的 **Jira 面板**：在会话右侧栏打开一个 Ji
 从本地目录安装（开发 / 自用）：
 
 ```sh
-dsh plugin --profile desktop add /absolute/path/to/dsh-my-jira
+dsh plugin --profile desktop add /absolute/path/to/dsh-jira-board
 ```
 
 从 GitHub 或 npm 安装（发布后）：
 
 ```sh
-dsh plugin --profile desktop add github:QJinpeng/dsh-my-jira
-dsh plugin --profile desktop add dsh-my-jira
+dsh plugin --profile desktop add github:QJinpeng/dsh-jira-board
+dsh plugin --profile desktop add dsh-jira-board
 ```
 
 桌面端使用 `desktop` profile；安装后重启 DSH 或刷新页面。
@@ -84,9 +84,11 @@ dsh plugin --profile desktop add dsh-my-jira
 npm publish
 ```
 
-发布名为 `dsh-my-jira`；也可以在 DSH 插件索引里列出本仓库。仓库：<https://github.com/QJinpeng/dsh-my-jira>。
+发布名为 `dsh-jira-board`；也可以在 DSH 插件索引里列出本仓库。仓库：<https://github.com/QJinpeng/dsh-jira-board>。
 
-本仓库是基于上游 <https://github.com/kikokikoTHU/dsh-my-jira> 的 fork，现由本仓库独立维护，不再同步上游更新。原作者与上游贡献者的版权声明保留在 `LICENSE` 中。
+本仓库最初 fork 自上游 <https://github.com/kikokikoTHU/dsh-my-jira>，现已脱离 fork 网络、独立维护，不再同步上游更新。原作者与上游贡献者的版权声明保留在 `LICENSE` 中。
+
+> **命名说明**：仓库名与 npm 包名为 `dsh-jira-board`；但插件 id、宿主路由与凭据存储键仍沿用 `dsh-my-jira`（见下文结构一节）。这是刻意保留的——插件 id 一旦变更，DSH 会把它当作另一个插件，需要重新安装并重新填写 PAT，已打开的侧栏标签也会失效。
 
 ## 结构
 
