@@ -16,7 +16,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kikokikoTHU/dsh-my-jira.git"
+    "url": "git+https://github.com/QJinpeng/dsh-my-jira.git"
   },
   "exports": {
     ".": "./index.js",

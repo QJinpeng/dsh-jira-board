@@ -36,7 +36,7 @@ dsh plugin --profile desktop add /absolute/path/to/dsh-my-jira
 从 GitHub 或 npm 安装（发布后）：
 
 ```sh
-dsh plugin --profile desktop add github:kikokikoTHU/dsh-my-jira
+dsh plugin --profile desktop add github:QJinpeng/dsh-my-jira
 dsh plugin --profile desktop add dsh-my-jira
 ```
 
@@ -84,7 +84,9 @@ dsh plugin --profile desktop add dsh-my-jira
 npm publish
 ```
 
-发布名为 `dsh-my-jira`；也可以在 DSH 插件索引里列出本仓库。仓库：<https://github.com/kikokikoTHU/dsh-my-jira>。
+发布名为 `dsh-my-jira`；也可以在 DSH 插件索引里列出本仓库。仓库：<https://github.com/QJinpeng/dsh-my-jira>。
+
+本仓库是基于上游 <https://github.com/kikokikoTHU/dsh-my-jira> 的 fork，现由本仓库独立维护，不再同步上游更新。原作者与上游贡献者的版权声明保留在 `LICENSE` 中。
 
 ## 结构
 
