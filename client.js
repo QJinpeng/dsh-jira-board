@@ -8,21 +8,21 @@
  * the host answered and sends the two user-confirmed writes.
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-my-jira',
+  id: 'dsh-jira-board',
   factory(require) {
     const React = require('react')
     const h = React.createElement
 
     /** This bundle's package name, which identifies the module and the tab type. */
-    const PACKAGE_NAME = 'dsh-my-jira'
+    const PACKAGE_NAME = 'dsh-jira-board'
     /** This bundle's locale namespace. */
     const NS = 'jiraPanel'
     /** Tab kind this bundle opens; namespaced so it can never claim another type's. */
     const TAB_KIND = `${PACKAGE_NAME}/jira`
     /** Host route the panel posts to, registered by this package's host half. */
-    const RPC_PATH = '/api/dsh-my-jira/rpc'
+    const RPC_PATH = '/api/dsh-jira-board/rpc'
     /** Host route that streams inline images and attachment downloads. */
-    const ATTACHMENT_PATH = '/api/dsh-my-jira/attachment'
+    const ATTACHMENT_PATH = '/api/dsh-jira-board/attachment'
     /** Name of the bundled analysis skill the analysis prompt tells the agent to load. */
     const ANALYSIS_SKILL = 'jira-issue-analysis'
     /** Site the connection form starts from; empty so no customer instance is baked in. */
@@ -1731,18 +1731,18 @@ window.__ModuleLoader__.load({
       inject: ['slots', 'locale', 'sidebarRightTabs', 'sidebarRight', 'sessions', 'uiWorkspace'],
       apply(ctx) {
         try {
-          ctx.effect(() => ctx.locale.register(NS, DICTIONARIES), 'dsh-my-jira: dictionaries')
+          ctx.effect(() => ctx.locale.register(NS, DICTIONARIES), 'dsh-jira-board: dictionaries')
         } catch (error) {
-          console.warn('dsh-my-jira: locale registration failed', error)
+          console.warn('dsh-jira-board: locale registration failed', error)
         }
 
         ctx.effect(() => {
           const style = document.createElement('style')
-          style.dataset.plugin = 'dsh-my-jira'
+          style.dataset.plugin = 'dsh-jira-board'
           style.textContent = CSS
           document.head.appendChild(style)
           return () => { style.remove() }
-        }, 'dsh-my-jira: styles')
+        }, 'dsh-jira-board: styles')
 
         /**
          * Read one label in the current language.
@@ -1771,19 +1771,19 @@ window.__ModuleLoader__.load({
             description: () => translate('guide.description'),
             icon: JiraGlyph,
           }],
-        }), 'dsh-my-jira: tab type')
+        }), 'dsh-jira-board: tab type')
 
         ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
           name: 'sidebar.right.pane.tab',
           key: PACKAGE_NAME,
           locale: NS,
-        }, createJiraPanel(ctx))), 'dsh-my-jira: tab body')
+        }, createJiraPanel(ctx))), 'dsh-jira-board: tab body')
 
         ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab.title', () => ctx.slots.register({
           name: 'sidebar.right.pane.tab.title',
           key: PACKAGE_NAME,
           locale: NS,
-        }, createJiraPanelTitle())), 'dsh-my-jira: tab title')
+        }, createJiraPanelTitle())), 'dsh-jira-board: tab title')
 
         // Quick entry from the Session header's utility row, like the GitLab
         // panel's branch chip: one click opens this plugin's tab for the
@@ -1804,14 +1804,14 @@ window.__ModuleLoader__.load({
               try {
                 if (typeof ctx.sidebarRight?.openTab === 'function') ctx.sidebarRight.openTab(TAB_KIND)
               } catch (error) {
-                console.warn('dsh-my-jira: opening the panel from the header failed', error)
+                console.warn('dsh-jira-board: opening the panel from the header failed', error)
               }
             },
           },
             h(JiraGlyph, { size: 14, className: 'jira-chip-glyph' }),
             h('span', null, translate('chipTitle')),
           )
-        })), 'dsh-my-jira: header quick entry')
+        })), 'dsh-jira-board: header quick entry')
 
         // Teardown: stop this plugin's tab occurrences and leave every other tab
         // alone. A saved layout for a Session this window never adopted has no
@@ -1825,7 +1825,7 @@ window.__ModuleLoader__.load({
           try {
             open = sidebar.openTabs?.getSnapshot?.() ?? []
           } catch (error) {
-            console.warn('dsh-my-jira: reading open tabs failed', error)
+            console.warn('dsh-jira-board: reading open tabs failed', error)
             return
           }
           for (const occurrence of open) {
@@ -1833,10 +1833,10 @@ window.__ModuleLoader__.load({
             try {
               sidebar.closeIn(occurrence.sessionId, occurrence.tabId)
             } catch (error) {
-              console.warn('dsh-my-jira: closing its tab failed', error)
+              console.warn('dsh-jira-board: closing its tab failed', error)
             }
           }
-        }, 'dsh-my-jira: close own tabs')
+        }, 'dsh-jira-board: close own tabs')
       },
     }
   },

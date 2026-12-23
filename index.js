@@ -16,7 +16,7 @@ import { readConnection } from './lib/connection.js'
 const MAX_BODY_BYTES = 64 * 1024
 
 /** Exact Fetch route the panel's inline images and attachment downloads load from. */
-const ATTACHMENT_PATH = '/api/dsh-my-jira/attachment'
+const ATTACHMENT_PATH = '/api/dsh-jira-board/attachment'
 
 /** Name of the bundled analysis skill, which the panel's prompt tells the agent to load. */
 const SKILL_NAME = 'jira-issue-analysis'
@@ -206,8 +206,8 @@ export const inject = ['connection', 'credentials']
  * @param {object} ctx host context providing Connection and Credentials.
  */
 export function apply(ctx, config) {
-  ctx.effect(() => ctx.connection.fetch.register(createRoute(ctx, config ?? {})), 'dsh-my-jira: Jira RPC route')
-  ctx.effect(() => ctx.connection.fetch.register(createAttachmentRoute(ctx)), 'dsh-my-jira: attachment route')
+  ctx.effect(() => ctx.connection.fetch.register(createRoute(ctx, config ?? {})), 'dsh-jira-board: Jira RPC route')
+  ctx.effect(() => ctx.connection.fetch.register(createAttachmentRoute(ctx)), 'dsh-jira-board: attachment route')
 
   ctx.inject(['tools'], (sub) => {
     sub.effect(() => sub.tools.register({
@@ -235,7 +235,7 @@ export function apply(ctx, config) {
         const input = args !== null && typeof args === 'object' ? args : {}
         return { text: await issueToolText(ctx.credentials, input.key, input.comments, exec.signal) }
       },
-    }), 'dsh-my-jira: jira_issue tool')
+    }), 'dsh-jira-board: jira_issue tool')
   })
 
   const skillBody = readSkillBody()
@@ -248,7 +248,7 @@ export function apply(ctx, config) {
         content: skillBody,
         source: 'runtime',
         invocation: { modelInvocable: true, userInvocable: true },
-      }), 'dsh-my-jira: jira-issue-analysis skill')
+      }), 'dsh-jira-board: jira-issue-analysis skill')
     })
   }
 }

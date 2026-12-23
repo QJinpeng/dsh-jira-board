@@ -1,6 +1,6 @@
-# dsh-my-jira bundle: one host row owns the browser RPC route; the panel itself
+# dsh-jira-board bundle: one host row owns the browser RPC route; the panel itself
 # rides in client.js through the right-Sidebar tab registry.
 - insert:
-    - id: dsh-my-jira
-      name: 'dsh-my-jira'
+    - id: dsh-jira-board
+      name: 'dsh-jira-board'
       config: {}

@@ -55,20 +55,20 @@ dsh plugin --profile desktop add dsh-jira-board
 
 ## 默认过滤器
 
-可以在 profile 的 `cordis.patch.yml` 里给 `dsh-my-jira` 行设置 `defaultJql`。面板打开（或连接成功）时会切到「高级 JQL」模式并直接运行这段查询；留空则使用默认的 `assignee = currentUser() ORDER BY updated DESC`。
+可以在 profile 的 `cordis.patch.yml` 里给 `dsh-jira-board` 行设置 `defaultJql`。面板打开（或连接成功）时会切到「高级 JQL」模式并直接运行这段查询；留空则使用默认的 `assignee = currentUser() ORDER BY updated DESC`。
 
 ```yaml
-- id: dsh-my-jira
-  name: "dsh-my-jira"
+- id: dsh-jira-board
+  name: "dsh-jira-board"
   config:
     defaultJql: 'issuetype in (standardIssueTypes(), subTaskIssueTypes()) AND status in (Open, "In Progress") AND assignee = currentUser() ORDER BY priority DESC, updated DESC'
 ```
 
 ## 凭据与安全
 
-- PAT 保存在 DSH 凭据存储的 `dsh-my-jira/connection` 记录里，不会回传到浏览器，也不会出现在日志或错误文本中；
+- PAT 保存在 DSH 凭据存储的 `dsh-jira-board/connection` 记录里，不会回传到浏览器，也不会出现在日志或错误文本中；
 - 明文 HTTP 站点需要显式填写 `http://` 前缀，此时 PAT 会以明文在网络上传输，仅建议用于可信的内网环境；能使用 HTTPS 时优先 HTTPS；
-- 宿主路由是共享 `/api` 通道上的精确 Fetch 路由（`/api/dsh-my-jira/rpc`），只接受本机所有者请求，并沿用 DSH 的 Host/Origin 校验；
+- 宿主路由是共享 `/api` 通道上的精确 Fetch 路由（`/api/dsh-jira-board/rpc`），只接受本机所有者请求，并沿用 DSH 的 Host/Origin 校验；
 - 不会创建、编辑、删除、分配 issue；只发评论与流转。
 
 ## 已知限制
@@ -88,15 +88,15 @@ npm publish
 
 本仓库最初 fork 自上游 <https://github.com/kikokikoTHU/dsh-my-jira>，现已脱离 fork 网络、独立维护，不再同步上游更新。原作者与上游贡献者的版权声明保留在 `LICENSE` 中。
 
-> **命名说明**：仓库名与 npm 包名为 `dsh-jira-board`；但插件 id、宿主路由与凭据存储键仍沿用 `dsh-my-jira`（见下文结构一节）。这是刻意保留的——插件 id 一旦变更，DSH 会把它当作另一个插件，需要重新安装并重新填写 PAT，已打开的侧栏标签也会失效。
+> **命名说明**：仓库名与 npm 包名为 `dsh-jira-board`；但插件 id、宿主路由与凭据存储键仍沿用 `dsh-jira-board`（见下文结构一节）。这是刻意保留的——插件 id 一旦变更，DSH 会把它当作另一个插件，需要重新安装并重新填写 PAT，已打开的侧栏标签也会失效。
 
 ## 结构
 
 ```
-index.js            宿主半区：注册 /api/dsh-my-jira/rpc 路由
+index.js            宿主半区：注册 /api/dsh-jira-board/rpc 路由
 lib/jira.js         Jira Server REST v2 客户端与字段映射
 lib/rpc.js          面板请求分发、过滤器到 JQL 的组装
 lib/connection.js   DSH 凭据存储中的站点 + PAT 记录
 client.js           浏览器半区：右侧栏标签、过滤栏、列表、详情、评论与流转
-cordis.patch.yml    bundle 层：挂载 dsh-my-jira 这一行
+cordis.patch.yml    bundle 层：挂载 dsh-jira-board 这一行
 ```
