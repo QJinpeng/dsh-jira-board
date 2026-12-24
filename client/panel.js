@@ -6,14 +6,22 @@
  * `ui` carries the runtime `h` and `React` the host injects, since React is not
  * importable at module top level in the browser bundle.
  */
-import { DEFAULT_SITE, DEFAULT_FILTERS, ANALYSIS_SKILL } from './constants.js'
-import { translateOf } from './i18n.js'
-import { callHost, isAbort } from './host.js'
-import { localeTag, formatDateTime, formatRelative, formatBytes, truncateText } from './format.js'
+import { DEFAULT_FILTERS, SKILL_NAME } from './constants.js'
+import { makeTranslator } from './i18n.js'
+import { callHost, isAbort, readStatus } from './host.js'
+import { formatDateTime, formatRelative, formatBytes, truncateText } from './format.js'
 import { sanitizeHtml, attachmentProxyUrl } from './sanitize.js'
 import { extractArchivesInPlace } from './unzip.js'
 import { makeIcons } from './icons.js'
 import { makeComponents } from './components.js'
+
+/** The panel's tone names, mapped onto DSH's shared tag palette. */
+const TAG_TONE = {
+  success: 'success',
+  warn: 'warning',
+  brand: 'info',
+  error: 'danger',
+}
 
 /**
  * Subscribe to the Client locale preference.
@@ -41,7 +49,8 @@ function useLocaleId(ctx, React) {
  * @returns {Function} the slot component.
  */
 export function createJiraPanel(ctx, ui) {
-  const { h, React } = ui
+  const { h, React, primitives } = ui
+  const { Button, Pill, Tag } = primitives
   const { JiraGlyph } = makeIcons(ui)
   const { Field, StatusChip, Failure, Loading, MultiSelect } = makeComponents(ui)
 
@@ -90,17 +99,15 @@ export function createJiraPanel(ctx, ui) {
     const signal = info?.tab?.signal
     const tabActions = info?.tab?.actions
     const localeId = useLocaleId(ctx, React)
-    const translate = translateOf(t)
+    const translate = makeTranslator(ctx, t)
 
-    /** One of `opening`, `setup`, `ready`, or `failed`. */
+    /** One of `opening`, `disconnected`, `ready`, or `failed`. */
     const [phase, setPhase] = React.useState('opening')
     const [bootError, setBootError] = React.useState(null)
     const [bootAttempt, setBootAttempt] = React.useState(0)
     const [connection, setConnection] = React.useState(null)
-    const [setupSite, setSetupSite] = React.useState(DEFAULT_SITE)
-    const [setupPat, setSetupPat] = React.useState('')
-    const [setupBusy, setSetupBusy] = React.useState(false)
-    const [setupError, setSetupError] = React.useState(null)
+    /** Why the panel has no usable connection, when it has none. */
+    const [disconnectReason, setDisconnectReason] = React.useState(null)
     const [query, setQuery] = React.useState('')
     const [filters, setFilters] = React.useState(DEFAULT_FILTERS)
     const [meta, setMeta] = React.useState(null)
@@ -153,7 +160,7 @@ export function createJiraPanel(ctx, ui) {
     /** The pasted query last submitted, which refresh repeats. */
     const searchTerm = React.useRef('')
     /** The stored site, so a mid-session rejection can pre-fill the form. */
-    const siteRef = React.useRef(DEFAULT_SITE)
+    const siteRef = React.useRef('')
 
     React.useEffect(() => {
       if (screen !== 'issue' || sessionId === undefined) return undefined
@@ -172,7 +179,7 @@ export function createJiraPanel(ctx, ui) {
           const skills = Array.isArray(result.value?.skills) ? result.value.skills : []
           const names = skills
             .map(skill => skill?.name)
-            .filter(name => typeof name === 'string' && name !== '' && name !== ANALYSIS_SKILL)
+            .filter(name => typeof name === 'string' && name !== '' && name !== SKILL_NAME)
           if (cancelled) return
           setSkillOptions(names.map(name => ({ value: name, label: name })))
           setSelectedSkills(current => current.filter(name => names.includes(name)))
@@ -218,13 +225,12 @@ export function createJiraPanel(ctx, ui) {
       } catch (error) {
         if (generation !== listGeneration.current || isAbort(error)) return
         if (error?.code === 'not-connected') {
-          setPhase('setup')
+          setPhase('disconnected')
           return
         }
         if (error?.code === 'invalid-credentials') {
-          setSetupSite(siteRef.current)
-          setSetupError(error)
-          setPhase('setup')
+          setDisconnectReason('invalid-credentials')
+          setPhase('disconnected')
           return
         }
         setListError(error)
@@ -539,64 +545,6 @@ export function createJiraPanel(ctx, ui) {
       }
     }
 
-    /** Verify and store the connection form's values, then open the list. */
-    async function saveConnection(event) {
-      if (typeof event?.preventDefault === 'function') event.preventDefault()
-      if (setupBusy) return
-      if (setupSite.trim() === '') {
-        setSetupError({ code: 'setup', message: translate('setup.errorSite') })
-        return
-      }
-      if (setupPat.trim() === '') {
-        setSetupError({ code: 'setup', message: translate('setup.errorPat') })
-        return
-      }
-      setSetupBusy(true)
-      setSetupError(null)
-      try {
-        const value = await callHost('connect', { siteUrl: setupSite, pat: setupPat }, signal)
-        const siteUrl = typeof value?.siteUrl === 'string' && value.siteUrl !== '' ? value.siteUrl : setupSite
-        siteRef.current = siteUrl
-        setConnection({ siteUrl, account: value?.account ?? null })
-        setSetupPat('')
-        setBootError(null)
-        setList(null)
-        setListError(null)
-        setScreen('list')
-        setPhase('ready')
-        searchTerm.current = ''
-        setFilters(DEFAULT_FILTERS)
-        const defaultJql = typeof value?.defaultJql === 'string' ? value.defaultJql.trim() : ''
-        if (defaultJql !== '') {
-          setQuery(defaultJql)
-          setAdvanced(true)
-        } else {
-          setQuery('')
-          setAdvanced(false)
-        }
-        await loadPage({ query: defaultJql, startAt: 0 }, 'replace')
-      } catch (error) {
-        if (!isAbort(error)) setSetupError(error)
-      } finally {
-        setSetupBusy(false)
-      }
-    }
-
-    /** Open the connection form pre-filled with the current site. */
-    function openSettings() {
-      setSetupSite(connection?.siteUrl ?? DEFAULT_SITE)
-      setSetupPat('')
-      setSetupError(null)
-      setPhase('setup')
-    }
-
-    /** Leave the connection form without changing the stored connection. */
-    function cancelSettings() {
-      setSetupError(null)
-      setSetupPat('')
-      setPhase('ready')
-    }
-
     /** Open the list from the detail view. */
     function backToList() {
       detailGeneration.current += 1
@@ -610,57 +558,74 @@ export function createJiraPanel(ctx, ui) {
       setDetailLoading(false)
     }
 
-    // Opening state: ask the host whether a connection exists and which
-    // account it speaks for, then start on the list. The tab's signal ends
-    // the read when the occurrence disappears.
+    /**
+     * Ask the host whether a connection exists and which account it speaks
+     * for, then start on the list. A quiet check leaves the visible phase
+     * alone and only picks up a connection made meanwhile in Settings.
+     * @param {AbortController} controller the read's cancellation.
+     * @param {boolean} [quiet] whether this is a background re-check.
+     */
+    async function start(controller, quiet = false) {
+      if (!quiet) {
+        setPhase('opening')
+        setBootError(null)
+      }
+      try {
+        const status = await readStatus(controller.signal)
+        if (status.configured) {
+          setConnection({ siteUrl: status.siteUrl, account: status.account })
+          siteRef.current = status.siteUrl
+          setDisconnectReason(null)
+          setPhase('ready')
+          const defaultJql = status.defaultJql
+          if (defaultJql !== '') {
+            setQuery(defaultJql)
+            setAdvanced(true)
+            await loadPage({ query: defaultJql, startAt: 0 }, 'replace', controller.signal)
+          } else {
+            await loadPage({ query: '', startAt: 0 }, 'replace', controller.signal)
+          }
+        } else if (!quiet) {
+          setPhase('disconnected')
+        }
+      } catch (error) {
+        if (isAbort(error)) return
+        if (error?.code === 'invalid-credentials') {
+          setDisconnectReason('invalid-credentials')
+          setPhase('disconnected')
+        } else if (!quiet) {
+          setBootError(error)
+          setPhase('failed')
+        }
+      }
+    }
+
+    // Opening state: read the connection, then start on the list. The tab's
+    // signal ends the read when the occurrence disappears.
     React.useEffect(() => {
-      let cancelled = false
       const controller = new AbortController()
       const abort = () => { controller.abort() }
       if (signal !== undefined) {
         if (signal.aborted) controller.abort()
         else signal.addEventListener('abort', abort, { once: true })
       }
-      setPhase('opening')
-      setBootError(null)
-      void (async () => {
-        try {
-          const status = await callHost('status', {}, controller.signal)
-          if (cancelled) return
-          if (status?.configured === true) {
-            setConnection({ siteUrl: status.siteUrl, account: status.account ?? null })
-            siteRef.current = typeof status.siteUrl === 'string' && status.siteUrl !== '' ? status.siteUrl : DEFAULT_SITE
-            setPhase('ready')
-            const defaultJql = typeof status.defaultJql === 'string' ? status.defaultJql.trim() : ''
-            if (defaultJql !== '') {
-              setQuery(defaultJql)
-              setAdvanced(true)
-              await loadPage({ query: defaultJql, startAt: 0 }, 'replace', controller.signal)
-            } else {
-              await loadPage({ query: '', startAt: 0 }, 'replace', controller.signal)
-            }
-          } else {
-            setSetupSite(status?.defaultSite ?? DEFAULT_SITE)
-            setPhase('setup')
-          }
-        } catch (error) {
-          if (cancelled || isAbort(error)) return
-          if (error?.code === 'invalid-credentials') {
-            setSetupSite(error.details?.siteUrl ?? DEFAULT_SITE)
-            setSetupError(error)
-            setPhase('setup')
-          } else {
-            setBootError(error)
-            setPhase('failed')
-          }
-        }
-      })()
+      void start(controller)
       return () => {
-        cancelled = true
         controller.abort()
         signal?.removeEventListener('abort', abort)
       }
     }, [bootAttempt])
+
+    // While the panel has no connection, watch for one being made in the
+    // Settings panel, so the list appears without a manual reload.
+    React.useEffect(() => {
+      if (phase !== 'disconnected') return undefined
+      const timer = setInterval(() => {
+        const controller = new AbortController()
+        void start(controller, true)
+      }, 3000)
+      return () => { clearInterval(timer) }
+    }, [phase])
 
     // Filter options: read once per connection, and never block the list.
     React.useEffect(() => {
@@ -692,69 +657,55 @@ export function createJiraPanel(ctx, ui) {
 
     /** @returns {React.ReactElement} the panel's header. */
     function renderHeader() {
-      // The back arrow leaves the detail view, or returns from the settings
-      // form to the list without touching the stored connection.
-      const canBack = screen === 'issue' || (phase === 'setup' && connection !== null)
+      // The header keeps the list and the refresh; the connection settings
+      // live in DSH's own Settings panel.
+      const canBack = screen === 'issue'
       return h('div', { className: 'jira-header' },
         canBack
-          ? h('button', {
-            type: 'button', className: 'jira-icon-button', 'aria-label': translate('back'), title: translate('back'),
-            onClick: screen === 'issue' ? backToList : cancelSettings,
+          ? h(Button, {
+            variant: 'ghost', size: 'sm', 'aria-label': translate('back'), title: translate('back'),
+            onClick: backToList,
           }, h('svg', { width: 16, height: 16, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
             h('path', { d: 'M10 3 5 8l5 5', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' })))
           : null,
-        phase !== 'setup'
-          ? h('div', { className: 'jira-header-text' },
-            h('div', { className: 'jira-header-title-row' },
-              h(JiraGlyph, { size: 18, className: 'jira-header-logo' }),
-              screen === 'issue' && issueKey !== '' ? h('div', { className: 'jira-header-title' }, issueKey) : null),
-          )
-          : h('div', { className: 'jira-header-title' }, translate('setup.title')),
-        phase !== 'setup'
-          ? h('button', {
-            type: 'button', className: 'jira-icon-button', 'aria-label': translate('refresh'), title: translate('refresh'),
-            disabled: phase !== 'ready' || (screen === 'list' ? listLoading !== null : detailLoading),
-            onClick: () => { if (screen === 'issue') { void refreshDetail() } else { refreshList() } },
-          }, h('svg', { width: 16, height: 16, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
-            h('path', { d: 'M13 8a5 5 0 1 1-1.5-3.6M13 2.5V6h-3.5', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' })))
-          : null,
-        phase !== 'setup' && screen !== 'issue'
-          ? h('button', {
-            type: 'button', className: 'jira-icon-button', 'aria-label': translate('settings'), title: translate('settings'),
-            disabled: phase === 'opening' || phase === 'setup',
-            onClick: openSettings,
-          }, h('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
-            h('circle', { cx: 12, cy: 12, r: 3, stroke: 'currentColor', strokeWidth: 2 }),
-            h('path', { d: 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' })))
-          : null,
+        h('div', { className: 'jira-header-text' },
+          h('div', { className: 'jira-header-title-row' },
+            h(JiraGlyph, { size: 18, className: 'jira-header-logo' }),
+            screen === 'issue' && issueKey !== '' ? h('div', { className: 'jira-header-title' }, issueKey) : null),
+        ),
+        h(Button, {
+          variant: 'ghost', size: 'sm', 'aria-label': translate('refresh'), title: translate('refresh'),
+          disabled: phase === 'opening' || (phase === 'ready' && (screen === 'list' ? listLoading !== null : detailLoading)),
+          onClick: () => {
+            if (phase === 'disconnected') {
+              const controller = new AbortController()
+              void start(controller, true)
+              return
+            }
+            if (screen === 'issue') { void refreshDetail() } else { refreshList() }
+          },
+        }, h('svg', { width: 16, height: 16, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
+          h('path', { d: 'M13 8a5 5 0 1 1-1.5-3.6M13 2.5V6h-3.5', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }))),
       )
     }
 
-    /** @returns {React.ReactElement} the connection form. */
-    function renderSetup() {
+    /** @returns {React.ReactElement} the notice shown while no connection is usable. */
+    function renderDisconnected() {
       return h('div', { className: 'jira-scroll' },
-        h('form', { className: 'jira-form', onSubmit: saveConnection },
-          h('p', { className: 'jira-hint jira-setup-hint' }, translate('setup.hint')),
-          h('label', { className: 'jira-label' },
-            translate('setup.site'),
-            h('input', {
-              className: 'jira-input', type: 'text', inputMode: 'url', value: setupSite, autoComplete: 'off', spellCheck: false,
-              placeholder: translate('setup.sitePlaceholder'),
-              onChange: event => setSetupSite(event.target.value),
-            }),
-          ),
-          h('label', { className: 'jira-label' },
-            translate('setup.pat'),
-            h('input', {
-              className: 'jira-input', type: 'password', value: setupPat, autoComplete: 'off', spellCheck: false,
-              placeholder: translate('setup.patPlaceholder'),
-              onChange: event => setSetupPat(event.target.value),
-            }),
-          ),
-          setupError === null ? null : h(Failure, { error: setupError, t: translate }),
+        h('div', { className: 'jira-notice' },
+          h('div', { className: 'jira-notice-title' }, translate('disconnected.title')),
+          h('div', { className: 'jira-notice-text' },
+            disconnectReason === 'invalid-credentials'
+              ? translate('disconnected.expired')
+              : translate('disconnected.hint')),
           h('div', { className: 'jira-actions' },
-            h('button', { type: 'submit', className: 'jira-button jira-button-primary', disabled: setupBusy },
-              setupBusy ? translate('setup.connecting') : translate('setup.connect')),
+            h(Button, {
+              variant: 'ghost', size: 'sm', disabled: listLoading !== null,
+              onClick: () => {
+                const controller = new AbortController()
+                void start(controller, true)
+              },
+            }, translate('refresh')),
           ),
         ),
       )
@@ -816,46 +767,35 @@ export function createJiraPanel(ctx, ui) {
     function analysisPrompt() {
       const issue = detail?.issue
       if (issue === null || issue === undefined) return ''
-      const chinese = localeId !== 'en'
-      const status = issue.status?.name ?? ''
-      const priority = issue.priority?.name ?? ''
-      const extraSkills = selectedSkills.filter(name => name !== ANALYSIS_SKILL)
+      const extraSkills = selectedSkills.filter(name => name !== SKILL_NAME)
       const lines = []
-      if (chinese) {
-        lines.push(`先调用 skill 工具加载 ${ANALYSIS_SKILL}，按它的步骤分析这个 Jira issue。`)
-        if (extraSkills.length > 0) {
-          lines.push(`另外，先加载这些额外 skill 并遵循它们的要求：${extraSkills.join('、')}。`)
-        }
-        lines.push(`如需最新数据，调用 jira_issue 工具（key: ${issue.key}）。`)
-        lines.push('', `Jira issue：${issue.key} ${issue.summary}`)
-        lines.push(`状态：${status || '—'}；类型：${issue.issuetype || '—'}；优先级：${priority || '—'}；经办人：${issue.assignee || '—'}`)
-        if (issue.description !== '') lines.push('', '描述：', truncateText(issue.description, 2000))
-      } else {
-        lines.push(`First load the ${ANALYSIS_SKILL} skill with the skill tool and follow its steps to analyze this Jira issue.`)
-        if (extraSkills.length > 0) {
-          lines.push(`Also load these extra skills first and follow their requirements: ${extraSkills.join(', ')}.`)
-        }
-        lines.push(`For live data, call the jira_issue tool (key: ${issue.key}).`)
-        lines.push('', `Jira issue: ${issue.key} ${issue.summary}`)
-        lines.push(`Status: ${status || '-'}; Type: ${issue.issuetype || '-'}; Priority: ${priority || '-'}; Assignee: ${issue.assignee || '-'}`)
-        if (issue.description !== '') lines.push('', 'Description:', truncateText(issue.description, 2000))
+      lines.push(translate('analyze.prompt.intro', { skill: SKILL_NAME }))
+      if (extraSkills.length > 0) {
+        lines.push(translate('analyze.prompt.extraSkills', { skills: extraSkills.join(translate('list.separator')) }))
       }
+      lines.push(translate('analyze.prompt.liveData', { key: issue.key }))
+      lines.push('', translate('analyze.prompt.issue', { key: issue.key, summary: issue.summary }))
+      lines.push(translate('analyze.prompt.state', {
+        status: issue.status?.name || '-',
+        type: issue.issuetype || '-',
+        priority: issue.priority?.name || '-',
+        assignee: issue.assignee || '-',
+      }))
+      if (issue.description !== '') lines.push('', translate('analyze.prompt.description'), truncateText(issue.description, 2000))
       const comments = Array.isArray(detail?.comments?.comments) ? detail.comments.comments.slice(-5) : []
       if (comments.length > 0) {
-        lines.push('', chinese ? '最近评论：' : 'Recent comments:')
-        comments.forEach(comment => lines.push(`- ${comment.author || (chinese ? '（未知）' : 'unknown')}: ${truncateText(comment.body, 300)}`))
+        lines.push('', translate('analyze.prompt.comments'))
+        comments.forEach(comment => lines.push(`- ${comment.author || translate('analyze.prompt.unknown')}: ${truncateText(comment.body, 300)}`))
       }
       if (Array.isArray(issue.attachments) && issue.attachments.length > 0) {
-        lines.push('', `${chinese ? '附件' : 'Attachments'}: ${issue.attachments.map(attachment => attachment.filename).join(chinese ? '、' : ', ')}`)
+        lines.push('', `${translate('analyze.prompt.attachments')}: ${issue.attachments.map(attachment => attachment.filename).join(translate('list.separator'))}`)
       }
       const ready = sources.filter(source => source.path && source.branch && !source.error && !source.loading)
       if (ready.length > 0) {
-        lines.push('', chinese ? '源码与分支（请在这些路径中定位代码，不要修改代码）：' : 'Source paths and branches (locate code in these paths; do not modify code):')
+        lines.push('', translate('analyze.prompt.source'))
         ready.forEach(source => lines.push(`- ${source.path} @ ${source.branch}`))
       }
-      lines.push('', chinese
-        ? '要求：只分析、不修改 Jira。请给出问题定位、影响面、复现/验证步骤和修复建议。'
-        : 'Requirements: analyze only; do not modify Jira. Cover the root cause, impact, reproduction or verification steps, and a suggested fix.')
+      lines.push('', translate('analyze.prompt.requirements'))
       return lines.join('\n')
     }
 
@@ -923,11 +863,11 @@ export function createJiraPanel(ctx, ui) {
             },
           }),
           h('div', { className: 'jira-actions' },
-            h('button', {
-              type: 'button', className: 'jira-button jira-button-primary', disabled: listLoading !== null,
+            h(Button, {
+              variant: 'primary', size: 'sm', disabled: listLoading !== null,
               onClick: () => runQuery(query),
             }, translate('filter.query')),
-            h('button', { type: 'button', className: 'jira-button', onClick: () => setAdvanced(false) }, translate('filters.basic')),
+            h(Button, { variant: 'ghost', size: 'sm', onClick: () => setAdvanced(false) }, translate('filters.basic')),
           ),
         )
       }
@@ -969,6 +909,27 @@ export function createJiraPanel(ctx, ui) {
       }
 
       /**
+       * Build one filter chip. Every multi-select filter uses the same
+       * searchable component, so only its label, options and state key differ.
+       * @param {string} key filter-state key.
+       * @param {string} labelKey translation key of the field label.
+       * @param {{value: string, label: string}[]} options choices to show.
+       * @param {string} searchKey translation key of the search placeholder.
+       * @returns {React.ReactElement} the chip.
+       */
+      const chipFilter = (key, labelKey, options, searchKey) => h(MultiSelect, {
+        label: translate(labelKey),
+        options,
+        selected: listOf(key),
+        allLabel: any,
+        doneLabel: translate('filters.done'),
+        searchPlaceholder: translate(searchKey),
+        clearLabel: translate('filters.clearSearch'),
+        noMatchLabel: translate('filters.noMatch'),
+        onChange: next => setFilters(current => ({ ...current, [key]: next })),
+      })
+
+      /**
        * Drop one filter from the current filter state.
        * @param {string} key filter-state key.
        */
@@ -980,7 +941,7 @@ export function createJiraPanel(ctx, ui) {
             : { ...current, [key]: [] })
       }
 
-      const chip = (key, labelKey, value) => h('span', { key, className: 'jira-filter-chip jira-chip-active' },
+      const chip = (key, labelKey, value) => h(Pill, { key, active: true, className: 'jira-filter-chip' },
         h('span', { className: 'jira-chip-key' }, labelKey),
         h('span', { className: 'jira-chip-value' }, value),
         h('button', {
@@ -991,9 +952,9 @@ export function createJiraPanel(ctx, ui) {
 
       return h('div', { className: 'jira-filters' },
         h('div', { className: 'jira-filter-bar' },
-          h('button', {
-            type: 'button', className: 'jira-filter-chip jira-filter-chip-toggle', 'aria-expanded': filtersOpen,
+          h(Pill, {
             onClick: () => setFiltersOpen(open => !open),
+            className: 'jira-filter-chip jira-filter-chip-toggle', 'aria-expanded': filtersOpen,
           },
             h('span', { className: 'jira-chip-key' }, translate('filters.toggle')),
             activeFilters.length > 0
@@ -1002,43 +963,19 @@ export function createJiraPanel(ctx, ui) {
             h('span', { className: 'jira-chip-caret', 'aria-hidden': true }, filtersOpen ? '▴' : '▾'),
           ),
           filtersOpen
-            ? h(MultiSelect, {
-              variant: 'chip', label: translate('filters.project'), options: projectOptions,
-              selected: listOf('projects'), allLabel: any, doneLabel: translate('filters.done'),
-              searchPlaceholder: translate('filters.findProject'),
-              clearLabel: translate('filters.clearSearch'), noMatchLabel: translate('filters.noMatch'),
-              onChange: next => setFilters(current => ({ ...current, projects: next })),
-            })
+            ? chipFilter('projects', 'filters.project', projectOptions, 'filters.findProject')
             : null,
           filtersOpen
-            ? h(MultiSelect, {
-              variant: 'chip', label: translate('filters.issueType'), options: optionsOf(issueTypes),
-              selected: listOf('issueTypes'), allLabel: any, doneLabel: translate('filters.done'),
-              searchPlaceholder: translate('filters.findIssueType'),
-              clearLabel: translate('filters.clearSearch'), noMatchLabel: translate('filters.noMatch'),
-              onChange: next => setFilters(current => ({ ...current, issueTypes: next })),
-            })
+            ? chipFilter('issueTypes', 'filters.issueType', optionsOf(issueTypes), 'filters.findIssueType')
             : null,
           filtersOpen
-            ? h(MultiSelect, {
-              variant: 'chip', label: translate('filters.status'), options: optionsOf(statuses),
-              selected: listOf('statuses'), allLabel: any, doneLabel: translate('filters.done'),
-              searchPlaceholder: translate('filters.findStatus'),
-              clearLabel: translate('filters.clearSearch'), noMatchLabel: translate('filters.noMatch'),
-              onChange: next => setFilters(current => ({ ...current, statuses: next })),
-            })
+            ? chipFilter('statuses', 'filters.status', optionsOf(statuses), 'filters.findStatus')
             : null,
           filtersOpen
-            ? h(MultiSelect, {
-              variant: 'chip', label: translate('filters.priority'), options: optionsOf(priorities),
-              selected: listOf('priorities'), allLabel: any, doneLabel: translate('filters.done'),
-              searchPlaceholder: translate('filters.findPriority'),
-              clearLabel: translate('filters.clearSearch'), noMatchLabel: translate('filters.noMatch'),
-              onChange: next => setFilters(current => ({ ...current, priorities: next })),
-            })
+            ? chipFilter('priorities', 'filters.priority', optionsOf(priorities), 'filters.findPriority')
             : null,
           filtersOpen
-            ? h('span', { className: 'jira-filter-chip jira-filter-chip-select' },
+            ? h(Pill, { className: 'jira-filter-chip jira-filter-chip-select' },
               h('span', { className: 'jira-chip-key' }, translate('filters.assignee')),
               h('select', {
                 className: 'jira-chip-native-select', value: assigneeMode,
@@ -1057,7 +994,7 @@ export function createJiraPanel(ctx, ui) {
             )
             : null,
           filtersOpen && assigneeMode === 'custom'
-            ? h('span', { className: 'jira-filter-chip jira-filter-chip-input' },
+            ? h(Pill, { className: 'jira-filter-chip jira-filter-chip-input' },
               h('input', {
                 className: 'jira-chip-input-field', type: 'text', value: filters.assignee,
                 placeholder: translate('filters.userPlaceholder'), spellCheck: false,
@@ -1067,7 +1004,7 @@ export function createJiraPanel(ctx, ui) {
             )
             : null,
           filtersOpen
-            ? h('label', { className: 'jira-filter-chip jira-filter-chip-check' },
+            ? h(Pill, { className: 'jira-filter-chip jira-filter-chip-check' },
               h('input', {
                 type: 'checkbox', checked: filters.unresolvedOnly !== false,
                 onChange: event => setFilters(current => ({ ...current, unresolvedOnly: event.target.checked })),
@@ -1090,16 +1027,16 @@ export function createJiraPanel(ctx, ui) {
           },
         }),
         h('div', { className: 'jira-actions jira-filter-actions' },
-          h('button', {
-            type: 'button', className: 'jira-button jira-button-solid', disabled: listLoading !== null,
+          h(Button, {
+            variant: 'primary', size: 'sm', disabled: listLoading !== null,
             onClick: () => runFilters(),
           }, translate('filters.search')),
-          h('button', {
-            type: 'button', className: 'jira-button', disabled: listLoading !== null,
+          h(Button, {
+            variant: 'ghost', size: 'sm', disabled: listLoading !== null,
             onClick: resetFilters,
           }, translate('filters.reset')),
-          h('button', {
-            type: 'button', className: 'jira-button jira-button-quiet',
+          h(Button, {
+            variant: 'ghost', size: 'sm',
             onClick: () => setAdvanced(true),
           }, translate('filters.advanced')),
         ),
@@ -1193,8 +1130,8 @@ export function createJiraPanel(ctx, ui) {
         list !== null && issues.length > 0 && issues.length < total
           ? h('div', { className: 'jira-more' },
             h('span', { className: 'jira-hint' }, translate('list.progress', { loaded: issues.length, total })),
-            h('button', {
-              type: 'button', className: 'jira-button', disabled: listLoading !== null, onClick: loadMore,
+            h(Button, {
+              variant: 'ghost', size: 'sm', disabled: listLoading !== null, onClick: loadMore,
             }, listLoading === 'append' ? translate('list.loadingMore') : translate('list.more')),
           )
           : null,
@@ -1205,7 +1142,7 @@ export function createJiraPanel(ctx, ui) {
     function renderDetail() {
       const issue = detail?.issue ?? null
       const comments = detail?.comments ?? null
-      const listSeparator = localeTag(localeId).startsWith('zh') ? '、' : ', '
+      const listSeparator = translate('list.separator')
       const listText = items => Array.isArray(items) && items.length > 0 ? items.join(listSeparator) : ''
       const dateText = iso => typeof iso === 'string' && iso !== '' ? formatDateTime(iso, localeId) : ''
       const customValues = new Map(
@@ -1219,7 +1156,7 @@ export function createJiraPanel(ctx, ui) {
       const toggleField = key => setExpandedFields(current => current.includes(key)
         ? current.filter(item => item !== key)
         : current.concat(key))
-      const pill = (tone, text) => h('span', { className: `jira-pill jira-pill-${tone}` }, text)
+      const pill = (tone, text) => h(Tag, { tone: TAG_TONE[tone] ?? 'neutral' }, text)
       const statusTone = issue?.status?.category === 'done'
         ? 'success'
         : issue?.status?.category === 'indeterminate' ? 'warn' : 'brand'
@@ -1245,8 +1182,7 @@ export function createJiraPanel(ctx, ui) {
         {
           key: 'status', label: translate('field.status'), value: issue?.status?.name ?? '',
           node: () => (nextTransitions.length === 0
-            ? h('span', { className: `jira-pill jira-pill-${statusTone}` },
-              h('span', { className: 'jira-pill-dot' }), issue.status.name)
+            ? h(Tag, { tone: TAG_TONE[statusTone] ?? 'neutral' }, issue.status.name)
             : h('div', { className: 'jira-status-edit' },
               h('select', {
                 className: 'jira-control jira-select jira-status-select',
@@ -1261,8 +1197,9 @@ export function createJiraPanel(ctx, ui) {
               ),
               transitionId === ''
                 ? null
-                : h('button', {
-                  type: 'button', className: 'jira-status-confirm', disabled: transitionBusy,
+                : h(Button, {
+                  variant: 'ghost', size: 'sm', className: 'jira-status-confirm',
+                  disabled: transitionBusy,
                   title: translate('transition.submit'), 'aria-label': translate('transition.submit'),
                   onClick: () => void submitTransition(),
                 }, transitionBusy ? '…' : '✓'),
@@ -1349,16 +1286,16 @@ export function createJiraPanel(ctx, ui) {
             ? h('section', { className: 'jira-section' },
               h('h3', null, translate('detail.attachments', { count: attachments.length })),
               h('div', { className: 'jira-attachment-bar' },
-                h('button', {
-                  type: 'button', className: 'jira-button',
+                h(Button, {
+                  variant: 'ghost', size: 'sm',
                   disabled: attachmentBusy,
                   title: attachmentDirName === ''
                     ? translate('attachment.chooseFolder')
                     : translate('attachment.folder', { name: attachmentDirName }),
                   onClick: () => void chooseAttachmentFolder(),
                 }, attachmentDirName === '' ? translate('attachment.chooseFolder') : attachmentDirName),
-                h('button', {
-                  type: 'button', className: 'jira-button jira-button-primary jira-download-button',
+                h(Button, {
+                  variant: 'primary', size: 'sm', className: 'jira-download-button',
                   disabled: attachmentBusy || selectedAttachments.length === 0,
                   'aria-label': attachmentProgress === null
                     ? translate('attachment.downloadSelected', { count: selectedAttachments.length })
@@ -1455,8 +1392,8 @@ export function createJiraPanel(ctx, ui) {
                 onChange: event => setCommentText(event.target.value),
               }),
               h('div', { className: 'jira-actions' },
-                h('button', {
-                  type: 'button', className: 'jira-button jira-button-primary',
+                h(Button, {
+                  variant: 'primary', size: 'sm',
                   disabled: commentBusy || commentText.trim() === '',
                   onClick: () => void submitComment(),
                 }, commentBusy ? translate('comment.sending') : translate('comment.send')),
@@ -1496,8 +1433,8 @@ export function createJiraPanel(ctx, ui) {
                 source.branches.map(branch => h('option', { key: branch, value: branch }, branch)),
               ),
             sources.length > 1
-              ? h('button', {
-                type: 'button', className: 'jira-icon-button jira-source-remove', 'aria-label': translate('analyze.remove'),
+              ? h(Button, {
+                variant: 'ghost', size: 'sm', 'aria-label': translate('analyze.remove'),
                 title: translate('analyze.remove'),
                 onClick: () => setSources(current => current.filter(item => item.id !== source.id)),
               }, '−')
@@ -1553,7 +1490,7 @@ export function createJiraPanel(ctx, ui) {
 
     let body
     if (phase === 'opening') body = h(Loading, { label: translate('loading') })
-    else if (phase === 'setup') body = renderSetup()
+    else if (phase === 'disconnected') body = renderDisconnected()
     else if (phase === 'failed') {
       body = h('div', { className: 'jira-scroll' },
         h(Failure, { error: bootError, t: translate, onRetry: () => setBootAttempt(attempt => attempt + 1) }))

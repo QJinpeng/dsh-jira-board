@@ -3,8 +3,10 @@
  * client.js the host's ModuleLoader loads.
  *
  * React is not bundled: the host injects it through factory(require), so it is
- * marked external and stays a runtime global. Everything else — dictionaries,
- * CSS, icons, components, the panel — is inlined.
+ * marked external and stays a runtime global. DSH's shared UI atoms are
+ * external for the same reason — the host serves them from its own client
+ * rows. Everything else — dictionaries, CSS, icons, components, the panel — is
+ * inlined.
  */
 import { build } from 'esbuild'
 import { rename } from 'node:fs/promises'
@@ -15,7 +17,7 @@ await build({
   minify: false,
   format: 'iife',
   outfile: 'client.js.bundled',
-  external: ['react'],
+  external: ['react', '@deepseek-ai/dsh-client-ui-primitives/client'],
   logLevel: 'info',
 })
 

@@ -9,17 +9,12 @@
  */
 import { readFileSync } from 'node:fs'
 import { JiraFailure, normalizeIssueKey, readComments, readIssue } from './lib/jira.js'
-import { RPC_PATH, handleRpc } from './lib/rpc.js'
+import { ATTACHMENT_PATH, RPC_PATH, SKILL_NAME } from './shared.js'
+import { handleRpc } from './lib/rpc.js'
 import { readConnection } from './lib/connection.js'
 
 /** Largest request body the panel may post. */
 const MAX_BODY_BYTES = 64 * 1024
-
-/** Exact Fetch route the panel's inline images and attachment downloads load from. */
-const ATTACHMENT_PATH = '/api/dsh-jira-board/attachment'
-
-/** Name of the bundled analysis skill, which the panel's prompt tells the agent to load. */
-const SKILL_NAME = 'jira-issue-analysis'
 
 /** One-line description of the bundled analysis skill. */
 const SKILL_DESCRIPTION = 'Analyze a Jira issue from its key: pull live details, assess impact, reproduce it, locate the likely cause, and propose a fix without modifying Jira.'

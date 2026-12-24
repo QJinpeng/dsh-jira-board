@@ -1,12 +1,13 @@
 (() => {
-  // client/constants.js
+  // shared.js
   var PACKAGE_NAME = "dsh-jira-board";
   var NS = "jiraPanel";
   var TAB_KIND = `${PACKAGE_NAME}/jira`;
-  var RPC_PATH = "/api/dsh-jira-board/rpc";
-  var ATTACHMENT_PATH = "/api/dsh-jira-board/attachment";
-  var ANALYSIS_SKILL = "jira-issue-analysis";
-  var DEFAULT_SITE = "";
+  var RPC_PATH = `/api/${PACKAGE_NAME}/rpc`;
+  var ATTACHMENT_PATH = `/api/${PACKAGE_NAME}/attachment`;
+  var SKILL_NAME = "jira-issue-analysis";
+
+  // client/constants.js
   var DEFAULT_FILTERS = {
     projects: [],
     issueTypes: [],
@@ -37,8 +38,6 @@
       "loading": "\u6B63\u5728\u8FDE\u63A5 Jira\u2026",
       "retry": "\u91CD\u8BD5",
       "guide.description": "\u67E5\u770B\u6307\u6D3E\u7ED9\u4F60\u7684 issue\uFF0C\u70B9\u5F00\u8BC4\u8BBA\u6216\u6D41\u8F6C\u72B6\u6001\u3002",
-      "setup.title": "\u8FDE\u63A5 Jira",
-      "setup.hint": "\u586B\u5199 Jira \u5730\u5740\u4E0E\u4E2A\u4EBA\u8BBF\u95EE\u4EE4\u724C\uFF08PAT\uFF09\u3002\u4EE4\u724C\u4FDD\u5B58\u5728\u672C\u673A DSH \u51ED\u636E\u5B58\u50A8\u4E2D\uFF0C\u53EA\u4F1A\u53D1\u9001\u7ED9\u4F60\u586B\u5199\u7684 Jira \u7AD9\u70B9\u3002",
       "setup.site": "Jira \u5730\u5740",
       "setup.sitePlaceholder": "https://jira.example.com",
       "setup.pat": "\u4E2A\u4EBA\u8BBF\u95EE\u4EE4\u724C\uFF08PAT\uFF09",
@@ -47,7 +46,18 @@
       "setup.connecting": "\u6B63\u5728\u8FDE\u63A5\u2026",
       "setup.errorSite": "\u8BF7\u586B\u5199 Jira \u5730\u5740\u3002",
       "setup.errorPat": "\u8BF7\u586B\u5199 PAT\u3002",
-      "settings": "\u8FDE\u63A5\u8BBE\u7F6E",
+      "settings.title": "Jira \u8FDE\u63A5",
+      "settings.hint": "\u5728\u6B64\u586B\u5199 Jira \u5730\u5740\u4E0E\u4E2A\u4EBA\u8BBF\u95EE\u4EE4\u724C\uFF08PAT\uFF09\u3002\u4EE4\u724C\u4FDD\u5B58\u5728\u672C\u673A DSH \u51ED\u636E\u5B58\u50A8\u4E2D\uFF0C\u53EA\u4F1A\u53D1\u9001\u7ED9\u4F60\u586B\u5199\u7684 Jira \u7AD9\u70B9\u3002",
+      "settings.state": "\u5F53\u524D\u8FDE\u63A5",
+      "settings.saved": "\u5DF2\u4FDD\u5B58\u5E76\u8FDE\u63A5\u3002",
+      "settings.configured": "\u5DF2\u914D\u7F6E",
+      "settings.notConfigured": "\u672A\u914D\u7F6E",
+      "settings.unavailable": "\u8BBE\u7F6E\u4E0D\u53EF\u7528\u3002",
+      "settings.readOnly": "\u8BBE\u7F6E\u5F53\u524D\u4E3A\u53EA\u8BFB\u3002",
+      "settings.saveFailed": "\u4FDD\u5B58\u5931\u8D25\u3002",
+      "disconnected.title": "\u5C1A\u672A\u8FDE\u63A5 Jira",
+      "disconnected.hint": "\u8BF7\u5728 DSH \u7684\u300C\u8BBE\u7F6E \u2192 Jira \u8FDE\u63A5\u300D\u4E2D\u586B\u5199 Jira \u5730\u5740\u4E0E\u4E2A\u4EBA\u8BBF\u95EE\u4EE4\u724C\uFF08PAT\uFF09\u3002",
+      "disconnected.expired": "\u4FDD\u5B58\u7684 Jira \u4EE4\u724C\u5DF2\u5931\u6548\uFF0C\u8BF7\u5728 DSH \u7684\u300C\u8BBE\u7F6E \u2192 Jira \u8FDE\u63A5\u300D\u4E2D\u91CD\u65B0\u586B\u5199\u3002",
       "refresh": "\u5237\u65B0",
       "back": "\u8FD4\u56DE\u5217\u8868",
       "filter.label": "JQL \u6216\u73B0\u6709\u7B5B\u9009\u5668",
@@ -98,6 +108,18 @@
       "detail.typeLabel": "\u7C7B\u578B",
       "detail.attachments": "\u9644\u4EF6\uFF08{count}\uFF09",
       "analyze.new": "\u65B0\u5EFA\u5206\u6790\u4F1A\u8BDD",
+      "list.separator": "\u3001",
+      "analyze.prompt.intro": "\u5148\u8C03\u7528 skill \u5DE5\u5177\u52A0\u8F7D {skill}\uFF0C\u6309\u5B83\u7684\u6B65\u9AA4\u5206\u6790\u8FD9\u4E2A Jira issue\u3002",
+      "analyze.prompt.extraSkills": "\u53E6\u5916\uFF0C\u5148\u52A0\u8F7D\u8FD9\u4E9B\u989D\u5916 skill \u5E76\u9075\u5FAA\u5B83\u4EEC\u7684\u8981\u6C42\uFF1A{skills}\u3002",
+      "analyze.prompt.liveData": "\u5982\u9700\u6700\u65B0\u6570\u636E\uFF0C\u8C03\u7528 jira_issue \u5DE5\u5177\uFF08key: {key}\uFF09\u3002",
+      "analyze.prompt.issue": "Jira issue\uFF1A{key} {summary}",
+      "analyze.prompt.state": "\u72B6\u6001\uFF1A{status}\uFF1B\u7C7B\u578B\uFF1A{type}\uFF1B\u4F18\u5148\u7EA7\uFF1A{priority}\uFF1B\u7ECF\u529E\u4EBA\uFF1A{assignee}",
+      "analyze.prompt.description": "\u63CF\u8FF0\uFF1A",
+      "analyze.prompt.comments": "\u6700\u8FD1\u8BC4\u8BBA\uFF1A",
+      "analyze.prompt.unknown": "\uFF08\u672A\u77E5\uFF09",
+      "analyze.prompt.attachments": "\u9644\u4EF6",
+      "analyze.prompt.source": "\u6E90\u7801\u4E0E\u5206\u652F\uFF08\u8BF7\u5728\u8FD9\u4E9B\u8DEF\u5F84\u4E2D\u5B9A\u4F4D\u4EE3\u7801\uFF0C\u4E0D\u8981\u4FEE\u6539\u4EE3\u7801\uFF09\uFF1A",
+      "analyze.prompt.requirements": "\u8981\u6C42\uFF1A\u53EA\u5206\u6790\u3001\u4E0D\u4FEE\u6539 Jira\u3002\u8BF7\u7ED9\u51FA\u95EE\u9898\u5B9A\u4F4D\u3001\u5F71\u54CD\u9762\u3001\u590D\u73B0/\u9A8C\u8BC1\u6B65\u9AA4\u548C\u4FEE\u590D\u5EFA\u8BAE\u3002",
       "analyze.copy": "\u590D\u5236\u63D0\u793A\u8BCD",
       "analyze.sent": "\u5DF2\u53D1\u9001\u5230\u5F53\u524D\u4F1A\u8BDD\u3002",
       "analyze.draft": "\u5DF2\u65B0\u5EFA\u4F1A\u8BDD\u5E76\u586B\u5165\u5206\u6790\u63D0\u793A\u8BCD\uFF0C\u56DE\u8F66\u5373\u53EF\u5F00\u59CB\u3002",
@@ -184,8 +206,6 @@
       "loading": "Connecting to Jira\u2026",
       "retry": "Retry",
       "guide.description": "See your assigned issues; open one to comment or transition it.",
-      "setup.title": "Connect Jira",
-      "setup.hint": "Enter the Jira site and a personal access token (PAT). The token is stored in the DSH credential store on this machine and is sent only to the Jira site you enter.",
       "setup.site": "Jira site",
       "setup.sitePlaceholder": "https://jira.example.com",
       "setup.pat": "Personal access token (PAT)",
@@ -194,7 +214,18 @@
       "setup.connecting": "Connecting\u2026",
       "setup.errorSite": "Enter the Jira site address.",
       "setup.errorPat": "Enter the personal access token.",
-      "settings": "Connection settings",
+      "settings.title": "Jira connection",
+      "settings.hint": "Enter the Jira address and a personal access token (PAT) here. The token is kept in this machine's DSH credential store and is only sent to the Jira site you enter.",
+      "settings.state": "Current connection",
+      "settings.saved": "Saved and connected.",
+      "settings.configured": "Configured",
+      "settings.notConfigured": "Not configured",
+      "settings.unavailable": "Settings are unavailable.",
+      "settings.readOnly": "Settings are read-only.",
+      "settings.saveFailed": "The save failed.",
+      "disconnected.title": "Jira is not connected",
+      "disconnected.hint": "Enter the Jira address and a personal access token (PAT) in DSH under Settings \u2192 Jira connection.",
+      "disconnected.expired": "The stored Jira token is no longer accepted. Enter it again in DSH under Settings \u2192 Jira connection.",
       "refresh": "Refresh",
       "back": "Back to the list",
       "filter.label": "JQL or an existing filter",
@@ -267,6 +298,18 @@
       "analyze.branchFailed": "Could not read branches: {message}",
       "analyze.add": "Add a repository",
       "analyze.remove": "Remove this repository",
+      "list.separator": ", ",
+      "analyze.prompt.intro": "First load the {skill} skill with the skill tool and follow its steps to analyze this Jira issue.",
+      "analyze.prompt.extraSkills": "Also load these extra skills first and follow their requirements: {skills}.",
+      "analyze.prompt.liveData": "For live data, call the jira_issue tool (key: {key}).",
+      "analyze.prompt.issue": "Jira issue: {key} {summary}",
+      "analyze.prompt.state": "Status: {status}; Type: {type}; Priority: {priority}; Assignee: {assignee}",
+      "analyze.prompt.description": "Description:",
+      "analyze.prompt.comments": "Recent comments:",
+      "analyze.prompt.unknown": "unknown",
+      "analyze.prompt.attachments": "Attachments",
+      "analyze.prompt.source": "Source paths and branches (locate code in these paths; do not modify code):",
+      "analyze.prompt.requirements": "Requirements: analyze only; do not modify Jira. Cover the root cause, impact, reproduction or verification steps, and a suggested fix.",
       "analyze.enabled": "Ready",
       "analyze.disabledHint": "Choose at least one source path and its branch before analyzing; wait while branches load.",
       "analyze.pickerUnavailable": "The folder picker is unavailable in this environment.",
@@ -332,11 +375,11 @@
     if (params === void 0) return template;
     return template.replace(/\{(\w+)\}/g, (match, name) => name in params ? String(params[name]) : match);
   }
-  function translateOf(t) {
-    if (typeof t !== "function") return (key, params) => fill(DICTIONARIES.zh[key] ?? key, params);
+  function makeTranslator(ctx, t) {
+    const read = typeof t === "function" ? (key, params) => t(key, params) : (key, params) => ctx.locale.bind(NS)(key, params);
     return (key, params) => {
       try {
-        const value = t(key, params);
+        const value = read(key, params);
         return typeof value === "string" && value !== "" ? value : fill(DICTIONARIES.zh[key] ?? key, params);
       } catch {
         return fill(DICTIONARIES.zh[key] ?? key, params);
@@ -362,35 +405,22 @@
     ".jira-header-title{overflow:hidden;font-size:13px;line-height:18px;font-weight:500;text-overflow:ellipsis;white-space:nowrap}",
     ".jira-header-title-row{display:flex;align-items:center;gap:6px;min-width:0}",
     ".jira-header-logo{flex:none;color:var(--dsw-alias-label-primary)}",
-    ".jira-icon-button{display:inline-flex;flex:none;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:var(--dsw-radius-md);background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer}",
-    "@media (hover:hover){.jira-icon-button:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}}",
-    ".jira-icon-button:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}",
-    ".jira-icon-button:disabled{color:var(--dsw-alias-label-tertiary);cursor:default}",
     ".jira-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:10px 12px 18px}",
     ".jira-loading{display:flex;align-items:center;gap:8px;padding:16px 4px;color:var(--dsw-alias-label-tertiary);font-size:12px}",
-    ".jira-spinner{display:inline-block;flex:none;width:14px;height:14px;box-sizing:border-box;border:2px solid var(--dsw-alias-border-l2);border-top-color:var(--dsw-alias-brand-primary);border-radius:50%;animation:jira-spin .9s linear infinite}",
-    "@keyframes jira-spin{to{transform:rotate(360deg)}}",
-    "@media (prefers-reduced-motion:reduce){.jira-spinner{animation:none}}",
     ".jira-form{display:flex;flex-direction:column;gap:12px}",
-    ".jira-form-title{font-size:14px;line-height:20px;font-weight:500}",
-    ".jira-label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--dsw-alias-label-secondary)}",
+    ".jira-settings{display:flex;flex-direction:column;gap:12px;max-width:520px}",
+    ".jira-settings-title{margin:0;font-size:14px;line-height:20px;font-weight:600;color:var(--dsw-alias-label-primary)}",
+    ".jira-settings-state{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin:0;font-size:12px;line-height:18px}",
+    ".jira-settings-value{color:var(--dsw-alias-label-primary)}",
+    ".jira-settings-account{color:var(--dsw-alias-label-tertiary)}",
     ".jira-hint{margin:0;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary);overflow-wrap:anywhere}",
-    ".jira-setup-hint{font-size:13px;line-height:20px}",
-    ".jira-input,.jira-textarea,.jira-select{width:100%;padding:6px 8px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;outline:none}",
-    ".jira-input:focus,.jira-textarea:focus,.jira-select:focus{border-color:var(--dsw-alias-brand-primary)}",
-    ".jira-input::placeholder,.jira-textarea::placeholder{color:var(--dsw-alias-label-tertiary)}",
+    ".jira-textarea,.jira-select{width:100%;padding:6px 8px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;outline:none}",
+    ".jira-textarea:focus,.jira-select:focus{border-color:var(--dsw-alias-brand-primary)}",
+    ".jira-textarea::placeholder{color:var(--dsw-alias-label-tertiary)}",
     ".jira-textarea{min-height:64px;resize:vertical;line-height:19px}",
     ".jira-select{appearance:auto;height:30px;padding:0 6px}",
     ".jira-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}",
-    ".jira-button{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 12px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}",
-    "@media (hover:hover){.jira-button:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}}",
-    ".jira-button:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}",
-    ".jira-button:disabled{color:var(--dsw-alias-label-tertiary);cursor:default}",
-    ".jira-button-primary{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary)}",
-    ".jira-button-solid{border-color:transparent;background:var(--dsw-alias-button-primary-fill);color:var(--dsw-alias-button-contrast-fill)}",
-    "@media (hover:hover){.jira-button-solid:hover:not(:disabled){background:var(--dsw-alias-button-primary-hover)}}",
     ".jira-notice{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;padding:10px 12px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-bg-layer-1)}",
-    ".jira-notice-error{border-color:var(--dsw-alias-state-error-primary)}",
     ".jira-notice-title{font-size:12px;line-height:18px;font-weight:500;color:var(--dsw-alias-state-error-primary)}",
     ".jira-notice-text{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;white-space:pre-wrap}",
     ".jira-success{margin:10px 0 0;font-size:12px;line-height:18px;color:var(--dsw-alias-state-success-primary)}",
@@ -403,45 +433,23 @@
     // The filter bar: one wrapping chip flow, so the row re-flows with the
     // sidebar's width instead of stretching a fixed label column.
     ".jira-filter-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px}",
-    ".jira-filter-chip{display:inline-flex;align-items:center;gap:6px;height:28px;max-width:100%;padding:0 8px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;line-height:26px;white-space:nowrap}",
-    ".jira-filter-chip:hover{background:var(--dsw-alias-interactive-bg-hover)}",
     ".jira-chip-key{color:var(--dsw-alias-label-tertiary)}",
     ".jira-chip-value{max-width:140px;overflow:hidden;color:var(--dsw-alias-label-primary);text-overflow:ellipsis}",
     ".jira-chip-caret{flex:none;color:var(--dsw-alias-label-tertiary);font-size:9px;line-height:1}",
     ".jira-chip-count{flex:none;min-width:16px;padding:0 4px;border-radius:var(--dsw-radius-md);background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-bg-layer-1);font-size:11px;line-height:16px;text-align:center}",
-    ".jira-chip-active{border-color:var(--dsw-alias-brand-primary)}",
-    ".jira-chip-active .jira-chip-value{color:var(--dsw-alias-brand-primary)}",
     ".jira-chip-remove{flex:none;padding:0;border:0;background:transparent;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:14px;line-height:1;cursor:pointer}",
     ".jira-chip-remove:hover{color:var(--dsw-alias-label-primary)}",
-    ".jira-filter-chip-toggle{border-color:var(--dsw-alias-border-l3);cursor:pointer}",
-    ".jira-filter-chip-field{position:relative;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;line-height:26px;white-space:nowrap}",
+    ".jira-filter-chip-field{position:relative;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;line-height:26px;white-space:nowrap;cursor:pointer}",
     ".jira-filter-chip-field:hover{background:var(--dsw-alias-interactive-bg-hover)}",
-    ".jira-chip-trigger{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}",
     ".jira-chip-native-select{max-width:120px;border:0;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;outline:none}",
     ".jira-chip-input-field{width:150px;height:26px;padding:0 4px;border:0;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;outline:none}",
-    ".jira-filter-chip-check{gap:6px;cursor:pointer}",
+    ".jira-filter-chip-check{cursor:pointer}",
     ".jira-chip-check input{width:14px;height:14px;margin:0;accent-color:var(--dsw-alias-brand-primary)}",
     ".jira-filter-text{width:100%;margin:0}",
-    ".jira-filter-chip-select{display:inline-flex;align-items:center;gap:6px}",
-    ".jira-filter-chip-input{display:inline-flex;align-items:center}",
     ".jira-control{box-sizing:border-box;height:28px;width:100%;margin:0;padding:0 8px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;line-height:26px}",
     ".jira-control:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}",
-    ".jira-ms{position:relative;display:flex}",
-    ".jira-ms-button{display:flex;align-items:center;justify-content:space-between;gap:6px;height:28px;padding:0 8px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;text-align:left;cursor:pointer}",
-    "@media (hover:hover){.jira-ms-button:hover{background:var(--dsw-alias-interactive-bg-hover)}}",
     ".jira-control-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-    ".jira-control-caret{flex:none;color:var(--dsw-alias-label-tertiary);font-size:9px;line-height:1}",
-    ".jira-ms-pop{position:absolute;top:calc(100% + 4px);left:0;z-index:30;display:flex;flex-direction:column;gap:4px;min-width:180px;max-height:260px;padding:8px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-bg-layer-1);box-shadow:0 6px 20px rgba(0,0,0,.18)}",
-    ".jira-ms-search{position:relative;flex:none;display:flex}",
-    ".jira-ms-search .jira-control{padding-right:22px}",
-    ".jira-ms-clear{position:absolute;top:0;right:0;display:flex;align-items:center;justify-content:center;width:22px;height:28px;padding:0;border:0;background:transparent;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:14px;line-height:1;cursor:pointer}",
-    ".jira-ms-clear:disabled{visibility:hidden;cursor:default}",
-    ".jira-ms-options{display:flex;flex-direction:column;gap:2px;overflow:auto;min-height:24px}",
-    ".jira-ms-option{display:flex;align-items:center;gap:6px;font-size:12px;line-height:18px;cursor:pointer;white-space:nowrap}",
-    ".jira-ms-actions{display:flex;justify-content:space-between;gap:6px;padding-top:4px;border-top:0.5px solid var(--dsw-alias-border-l1)}",
-    ".jira-button-small{height:24px;padding:0 8px;font-size:12px}",
     ".jira-link-button{display:inline-flex;align-items:center;text-decoration:none}",
-    ".jira-button-quiet{border-color:transparent;color:var(--dsw-alias-label-secondary)}",
     ".jira-filter-actions{display:flex;align-items:center;gap:6px;margin-top:2px}",
     ".jira-list{display:flex;flex-direction:column;gap:0;margin:0 -12px;padding:0;list-style:none}",
     ".jira-row{display:flex;flex-direction:column;gap:4px;width:100%;padding:10px 12px;border:0;border-bottom:0.5px solid var(--dsw-alias-border-l1);border-radius:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}",
@@ -457,12 +465,8 @@
     ".jira-meta-chip-label{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary);background:transparent}",
     ".jira-meta-reporter{flex:none;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     ".jira-row-time{flex:none;margin-left:auto;white-space:nowrap}",
-    ".jira-filter-chip{display:inline-flex;align-items:center;gap:4px;flex:0 1 auto;min-width:0;max-width:100%;padding:0 6px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary);white-space:nowrap}",
+    ".jira-filter-chip{flex:0 1 auto;min-width:0;max-width:100%}",
     ".jira-chip-text{overflow:hidden;text-overflow:ellipsis}",
-    ".jira-dot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--dsw-alias-state-idle-primary)}",
-    ".jira-dot[data-category='new']{background:var(--dsw-alias-state-idle-primary)}",
-    ".jira-dot[data-category='indeterminate']{background:var(--dsw-alias-state-warn-primary)}",
-    ".jira-dot[data-category='done']{background:var(--dsw-alias-state-success-primary)}",
     ".jira-more{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;margin-top:10px}",
     ".jira-detail-head{display:flex;align-items:flex-start;gap:8px;margin:0 -12px 6px;padding:8px 12px;border:0;border-bottom:0.5px solid var(--dsw-alias-border-l1);border-radius:0;background:transparent}",
     ".jira-detail-heading{min-width:0}",
@@ -475,15 +479,7 @@
     ".jira-field-value{position:relative;font-size:12px;line-height:18px;overflow-wrap:anywhere}",
     ".jira-status-edit{display:flex;align-items:center;gap:6px;min-width:0}",
     ".jira-status-select{flex:0 1 auto;width:auto;max-width:200px;height:26px;min-width:0}",
-    ".jira-status-confirm{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border:0.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);background:transparent;color:var(--dsw-alias-state-success-primary);font:inherit;font-size:14px;line-height:1;cursor:pointer}",
-    "@media (hover:hover){.jira-status-confirm:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}}",
-    ".jira-status-confirm:disabled{color:var(--dsw-alias-label-tertiary);cursor:default}",
-    ".jira-pill{display:inline-flex;align-items:center;gap:4px;padding:0 6px;border:0.5px solid currentColor;border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-2);font-size:11px;line-height:16px;white-space:nowrap}",
-    ".jira-pill-dot{flex:none;width:6px;height:6px;border-radius:50%;background:currentColor}",
-    ".jira-pill-brand{color:var(--dsw-alias-brand-primary)}",
-    ".jira-pill-warn{color:var(--dsw-alias-state-warn-primary)}",
-    ".jira-pill-success{color:var(--dsw-alias-state-success-primary)}",
-    ".jira-pill-error{color:var(--dsw-alias-state-error-primary)}",
+    ".jira-panel .jira-status-confirm{color:var(--dsw-alias-state-success-primary)}",
     ".jira-clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
     ".jira-measure{position:absolute;left:0;top:0;width:100%;visibility:hidden;pointer-events:none}",
     ".jira-field-more{margin-left:6px;padding:0;border:0;background:transparent;color:var(--dsw-alias-brand-primary);font:inherit;font-size:11px;line-height:16px;cursor:pointer}",
@@ -554,7 +550,6 @@
     ".jira-source-row{display:grid;grid-template-columns:20px 68px minmax(0,1fr) 32px 132px auto;gap:8px;align-items:center}",
     ".jira-source-index{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-bg-layer-1);font-size:11px}",
     ".jira-source-label{font-size:12px;line-height:28px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}",
-    ".jira-source-remove{width:22px;height:22px;font-size:16px}",
     ".jira-source-button{height:28px;padding:0 8px;text-align:left;cursor:pointer}",
     ".jira-source-branch{height:28px}",
     ".jira-source-loading{font-size:12px;line-height:28px}",
@@ -563,7 +558,6 @@
     "@media (hover:hover){.jira-analyze-add:hover{text-decoration:underline}}",
     ".jira-analyze-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
     ".jira-analyze-skill{display:flex;align-items:center;min-width:0;margin-right:auto}",
-    ".jira-analyze-skill .jira-ms{grid-template-columns:auto 172px;gap:8px;align-items:center}",
     ".jira-analyze-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-left:auto;padding-top:0;border-top:0}",
     ".jira-analyze-actions .jira-menu-item{border:0.5px solid var(--dsw-alias-border-l1)}"
   ].join("\n");
@@ -646,6 +640,15 @@
       throw failure;
     }
     return payload.value;
+  }
+  async function readStatus(signal) {
+    const value = await callHost("status", {}, signal);
+    return {
+      configured: value?.configured === true,
+      siteUrl: typeof value?.siteUrl === "string" ? value.siteUrl : "",
+      account: value?.account ?? null,
+      defaultJql: typeof value?.defaultJql === "string" ? value.defaultJql.trim() : ""
+    };
   }
   function isAbort(error) {
     return error !== null && typeof error === "object" && (error.name === "AbortError" || error.code === "cancelled");
@@ -949,9 +952,16 @@
   }
 
   // client/components.js
+  var ALL_ID = "jira-filter-all";
+  var DONE_ID = "jira-filter-done";
+  var CATEGORY_STATE = {
+    done: "done",
+    indeterminate: "warning",
+    new: "idle"
+  };
   function makeComponents(ui) {
-    const { h, React } = ui;
-    let activeSelect = null;
+    const { h, React, primitives } = ui;
+    const { FailureNotice, StateDot } = primitives;
     function Field({ label, children, className }) {
       return h(
         "div",
@@ -966,137 +976,98 @@
       return h(
         "span",
         { className: "jira-chip", title: name },
-        h("span", { className: "jira-dot", "data-category": category }),
+        h(StateDot, { state: CATEGORY_STATE[category] ?? "idle" }),
         h("span", { className: "jira-chip-text" }, name)
       );
     }
     const StatusChip = React.memo(StatusChipImpl);
     function Failure({ error, t, onRetry }) {
-      return h(
-        "div",
-        { className: "jira-notice jira-notice-error", role: "alert" },
-        h("div", { className: "jira-notice-title" }, t("error.title")),
-        h("div", { className: "jira-notice-text" }, describeError(error, t)),
-        typeof onRetry === "function" ? h(
-          "div",
-          { className: "jira-actions" },
-          h("button", { type: "button", className: "jira-button", onClick: onRetry }, t("retry"))
-        ) : null
-      );
+      return h(FailureNotice, {
+        message: describeError(error, t),
+        retryLabel: t("retry"),
+        onRetry
+      });
     }
     function Loading({ label }) {
       return h(
         "div",
         { className: "jira-loading", role: "status" },
-        h("span", { className: "jira-spinner", "aria-hidden": true }),
+        h(StateDot, { state: "ongoing" }),
         h("span", null, label)
       );
     }
-    function MultiSelect({ label, options, selected, allLabel, doneLabel, onChange, searchPlaceholder, clearLabel, noMatchLabel, variant = "field" }) {
+    function MultiSelect({ label, options, selected, allLabel, doneLabel, onChange, searchPlaceholder, clearLabel, noMatchLabel }) {
       const valueOf = (option) => typeof option === "string" ? option : option.value;
       const labelOf = (option) => typeof option === "string" ? option : option.label;
       const [open, setOpen] = React.useState(false);
       const [term, setTerm] = React.useState("");
-      const input = React.useRef(null);
-      React.useEffect(() => {
-        if (open && searchPlaceholder) input.current?.focus();
-      }, [open, searchPlaceholder]);
-      const selectId = React.useRef(null);
-      if (selectId.current === null) selectId.current = /* @__PURE__ */ Symbol("jira-multi-select");
       const close = () => {
         setOpen(false);
         setTerm("");
-        if (activeSelect?.id === selectId.current) activeSelect = null;
       };
-      const show = () => {
-        if (activeSelect !== null && activeSelect.id !== selectId.current) activeSelect.close();
-        activeSelect = { id: selectId.current, close };
-        setOpen(true);
-      };
-      React.useEffect(() => () => {
-        if (activeSelect?.id === selectId.current) activeSelect = null;
-      }, []);
       const needle = term.trim().toLowerCase();
       const visible = needle === "" ? options : options.filter((option) => labelOf(option).toLowerCase().includes(needle));
       const labels = new Map(options.map((option) => [valueOf(option), labelOf(option)]));
       const shown = selected.map((value) => labels.get(value) ?? value);
       const summary = shown.length === 0 ? allLabel : shown.length === 1 ? shown[0] : `${shown[0]} +${shown.length - 1}`;
-      const isChip = variant === "chip";
-      const trigger = h(
-        "button",
-        {
-          type: "button",
-          className: isChip ? "jira-chip-trigger" : "jira-control jira-ms-button",
-          "aria-expanded": open,
-          title: shown.join(", "),
-          onClick: () => open ? close() : show()
+      return h(primitives.Menu, {
+        open,
+        portal: true,
+        align: "start",
+        side: "bottom",
+        dense: true,
+        maxVisibleRows: 12,
+        anchor: h(
+          "button",
+          {
+            type: "button",
+            className: "jira-filter-chip-field",
+            "aria-expanded": open,
+            "aria-haspopup": "menu",
+            title: shown.join(", "),
+            onClick: () => open ? close() : setOpen(true)
+          },
+          h("span", { className: "jira-chip-key" }, label),
+          h("span", { className: "jira-chip-value" }, summary),
+          h("span", { className: "jira-chip-caret", "aria-hidden": true }, "\u25BE")
+        ),
+        items: visible.map((option) => ({ id: valueOf(option), label: labelOf(option) })),
+        selectedIds: selected,
+        search: searchPlaceholder === void 0 ? void 0 : {
+          label: searchPlaceholder,
+          value: term,
+          onChange: setTerm,
+          clearLabel,
+          emptyMessage: noMatchLabel
         },
-        isChip ? h("span", { className: "jira-chip-key" }, label) : null,
-        h("span", { className: isChip ? "jira-chip-value" : "jira-control-value" }, summary),
-        h("span", { className: isChip ? "jira-chip-caret" : "jira-control-caret", "aria-hidden": true }, "\u25BE")
-      );
-      return h(
-        "div",
-        { className: isChip ? "jira-filter-chip-field jira-ms" : "jira-field jira-ms" },
-        isChip ? null : h("span", { className: "jira-field-label" }, label),
-        trigger,
-        open ? h(
-          "div",
-          { className: "jira-ms-pop", role: "group", "aria-label": label },
-          searchPlaceholder ? h(
-            "div",
-            { className: "jira-ms-search" },
-            h("input", {
-              className: "jira-control",
-              type: "text",
-              value: term,
-              spellCheck: false,
-              ref: input,
-              placeholder: searchPlaceholder,
-              "aria-label": searchPlaceholder,
-              onChange: (event) => setTerm(event.target.value)
-            }),
-            h("button", {
-              type: "button",
-              className: "jira-ms-clear",
-              disabled: term === "",
-              "aria-label": clearLabel || "Clear search",
-              onClick: () => {
-                setTerm("");
-                input.current?.focus();
-              }
-            }, "\xD7")
-          ) : null,
-          h(
-            "div",
-            { className: "jira-ms-options" },
-            visible.length === 0 ? h("span", { className: "jira-hint" }, needle === "" ? allLabel : noMatchLabel) : visible.map((option) => {
-              const value = valueOf(option);
-              return h(
-                "label",
-                { key: value, className: "jira-ms-option" },
-                h("input", {
-                  type: "checkbox",
-                  checked: selected.includes(value),
-                  onChange: (event) => onChange(event.target.checked ? selected.concat(value) : selected.filter((item) => item !== value))
-                }),
-                labelOf(option)
-              );
-            })
-          ),
-          h(
-            "div",
-            { className: "jira-ms-actions" },
-            h("button", { type: "button", className: "jira-button jira-button-small", onClick: () => onChange([]) }, allLabel),
-            h("button", { type: "button", className: "jira-button jira-button-small jira-button-primary", onClick: close }, doneLabel)
-          )
-        ) : null
-      );
+        footer: [
+          { id: ALL_ID, label: allLabel },
+          { id: DONE_ID, label: doneLabel }
+        ],
+        onSelect: (id) => {
+          if (id === ALL_ID) {
+            onChange([]);
+            return;
+          }
+          if (id === DONE_ID) {
+            close();
+            return;
+          }
+          onChange(selected.includes(id) ? selected.filter((item) => item !== id) : selected.concat(id));
+        },
+        onClose: close
+      });
     }
     return { Field, StatusChip, Failure, Loading, MultiSelect };
   }
 
   // client/panel.js
+  var TAG_TONE = {
+    success: "success",
+    warn: "warning",
+    brand: "info",
+    error: "danger"
+  };
   function useLocaleId(ctx, React) {
     const [, force] = React.useReducer((revision) => revision + 1, 0);
     React.useEffect(() => {
@@ -1110,7 +1081,8 @@
     }
   }
   function createJiraPanel(ctx, ui) {
-    const { h, React } = ui;
+    const { h, React, primitives } = ui;
+    const { Button, Pill, Tag } = primitives;
     const { JiraGlyph } = makeIcons(ui);
     const { Field, StatusChip, Failure, Loading, MultiSelect } = makeComponents(ui);
     function ClampedValue({ text, expanded, onToggle, expandLabel, collapseLabel }) {
@@ -1148,15 +1120,12 @@
       const signal = info?.tab?.signal;
       const tabActions = info?.tab?.actions;
       const localeId = useLocaleId(ctx, React);
-      const translate = translateOf(t);
+      const translate = makeTranslator(ctx, t);
       const [phase, setPhase] = React.useState("opening");
       const [bootError, setBootError] = React.useState(null);
       const [bootAttempt, setBootAttempt] = React.useState(0);
       const [connection, setConnection] = React.useState(null);
-      const [setupSite, setSetupSite] = React.useState(DEFAULT_SITE);
-      const [setupPat, setSetupPat] = React.useState("");
-      const [setupBusy, setSetupBusy] = React.useState(false);
-      const [setupError, setSetupError] = React.useState(null);
+      const [disconnectReason, setDisconnectReason] = React.useState(null);
       const [query, setQuery] = React.useState("");
       const [filters, setFilters] = React.useState(DEFAULT_FILTERS);
       const [meta, setMeta] = React.useState(null);
@@ -1198,7 +1167,7 @@
       const listGeneration = React.useRef(0);
       const detailGeneration = React.useRef(0);
       const searchTerm = React.useRef("");
-      const siteRef = React.useRef(DEFAULT_SITE);
+      const siteRef = React.useRef("");
       React.useEffect(() => {
         if (screen !== "issue" || sessionId === void 0) return void 0;
         if (typeof ctx.remote?.skills?.list !== "function") {
@@ -1214,7 +1183,7 @@
             const result = await ctx.remote.skills.list({ sessionId }, controller.signal);
             if (result?.ok !== true) throw new Error(result?.error?.message ?? translate("analyze.skillsFailed"));
             const skills = Array.isArray(result.value?.skills) ? result.value.skills : [];
-            const names = skills.map((skill) => skill?.name).filter((name) => typeof name === "string" && name !== "" && name !== ANALYSIS_SKILL);
+            const names = skills.map((skill) => skill?.name).filter((name) => typeof name === "string" && name !== "" && name !== SKILL_NAME);
             if (cancelled) return;
             setSkillOptions(names.map((name) => ({ value: name, label: name })));
             setSelectedSkills((current) => current.filter((name) => names.includes(name)));
@@ -1253,13 +1222,12 @@
         } catch (error) {
           if (generation !== listGeneration.current || isAbort(error)) return;
           if (error?.code === "not-connected") {
-            setPhase("setup");
+            setPhase("disconnected");
             return;
           }
           if (error?.code === "invalid-credentials") {
-            setSetupSite(siteRef.current);
-            setSetupError(error);
-            setPhase("setup");
+            setDisconnectReason("invalid-credentials");
+            setPhase("disconnected");
             return;
           }
           setListError(error);
@@ -1516,58 +1484,6 @@
           setAttachmentProgress(null);
         }
       }
-      async function saveConnection(event) {
-        if (typeof event?.preventDefault === "function") event.preventDefault();
-        if (setupBusy) return;
-        if (setupSite.trim() === "") {
-          setSetupError({ code: "setup", message: translate("setup.errorSite") });
-          return;
-        }
-        if (setupPat.trim() === "") {
-          setSetupError({ code: "setup", message: translate("setup.errorPat") });
-          return;
-        }
-        setSetupBusy(true);
-        setSetupError(null);
-        try {
-          const value = await callHost("connect", { siteUrl: setupSite, pat: setupPat }, signal);
-          const siteUrl = typeof value?.siteUrl === "string" && value.siteUrl !== "" ? value.siteUrl : setupSite;
-          siteRef.current = siteUrl;
-          setConnection({ siteUrl, account: value?.account ?? null });
-          setSetupPat("");
-          setBootError(null);
-          setList(null);
-          setListError(null);
-          setScreen("list");
-          setPhase("ready");
-          searchTerm.current = "";
-          setFilters(DEFAULT_FILTERS);
-          const defaultJql = typeof value?.defaultJql === "string" ? value.defaultJql.trim() : "";
-          if (defaultJql !== "") {
-            setQuery(defaultJql);
-            setAdvanced(true);
-          } else {
-            setQuery("");
-            setAdvanced(false);
-          }
-          await loadPage({ query: defaultJql, startAt: 0 }, "replace");
-        } catch (error) {
-          if (!isAbort(error)) setSetupError(error);
-        } finally {
-          setSetupBusy(false);
-        }
-      }
-      function openSettings() {
-        setSetupSite(connection?.siteUrl ?? DEFAULT_SITE);
-        setSetupPat("");
-        setSetupError(null);
-        setPhase("setup");
-      }
-      function cancelSettings() {
-        setSetupError(null);
-        setSetupPat("");
-        setPhase("ready");
-      }
       function backToList() {
         detailGeneration.current += 1;
         setScreen("list");
@@ -1579,8 +1495,41 @@
         setSources([blankSource()]);
         setDetailLoading(false);
       }
+      async function start(controller, quiet = false) {
+        if (!quiet) {
+          setPhase("opening");
+          setBootError(null);
+        }
+        try {
+          const status = await readStatus(controller.signal);
+          if (status.configured) {
+            setConnection({ siteUrl: status.siteUrl, account: status.account });
+            siteRef.current = status.siteUrl;
+            setDisconnectReason(null);
+            setPhase("ready");
+            const defaultJql = status.defaultJql;
+            if (defaultJql !== "") {
+              setQuery(defaultJql);
+              setAdvanced(true);
+              await loadPage({ query: defaultJql, startAt: 0 }, "replace", controller.signal);
+            } else {
+              await loadPage({ query: "", startAt: 0 }, "replace", controller.signal);
+            }
+          } else if (!quiet) {
+            setPhase("disconnected");
+          }
+        } catch (error) {
+          if (isAbort(error)) return;
+          if (error?.code === "invalid-credentials") {
+            setDisconnectReason("invalid-credentials");
+            setPhase("disconnected");
+          } else if (!quiet) {
+            setBootError(error);
+            setPhase("failed");
+          }
+        }
+      }
       React.useEffect(() => {
-        let cancelled = false;
         const controller = new AbortController();
         const abort = () => {
           controller.abort();
@@ -1589,46 +1538,22 @@
           if (signal.aborted) controller.abort();
           else signal.addEventListener("abort", abort, { once: true });
         }
-        setPhase("opening");
-        setBootError(null);
-        void (async () => {
-          try {
-            const status = await callHost("status", {}, controller.signal);
-            if (cancelled) return;
-            if (status?.configured === true) {
-              setConnection({ siteUrl: status.siteUrl, account: status.account ?? null });
-              siteRef.current = typeof status.siteUrl === "string" && status.siteUrl !== "" ? status.siteUrl : DEFAULT_SITE;
-              setPhase("ready");
-              const defaultJql = typeof status.defaultJql === "string" ? status.defaultJql.trim() : "";
-              if (defaultJql !== "") {
-                setQuery(defaultJql);
-                setAdvanced(true);
-                await loadPage({ query: defaultJql, startAt: 0 }, "replace", controller.signal);
-              } else {
-                await loadPage({ query: "", startAt: 0 }, "replace", controller.signal);
-              }
-            } else {
-              setSetupSite(status?.defaultSite ?? DEFAULT_SITE);
-              setPhase("setup");
-            }
-          } catch (error) {
-            if (cancelled || isAbort(error)) return;
-            if (error?.code === "invalid-credentials") {
-              setSetupSite(error.details?.siteUrl ?? DEFAULT_SITE);
-              setSetupError(error);
-              setPhase("setup");
-            } else {
-              setBootError(error);
-              setPhase("failed");
-            }
-          }
-        })();
+        void start(controller);
         return () => {
-          cancelled = true;
           controller.abort();
           signal?.removeEventListener("abort", abort);
         };
       }, [bootAttempt]);
+      React.useEffect(() => {
+        if (phase !== "disconnected") return void 0;
+        const timer = setInterval(() => {
+          const controller = new AbortController();
+          void start(controller, true);
+        }, 3e3);
+        return () => {
+          clearInterval(timer);
+        };
+      }, [phase]);
       React.useEffect(() => {
         if (connection === null) return void 0;
         let cancelled = false;
@@ -1656,22 +1581,22 @@
         });
       }, [tabActions, screen]);
       function renderHeader() {
-        const canBack = screen === "issue" || phase === "setup" && connection !== null;
+        const canBack = screen === "issue";
         return h(
           "div",
           { className: "jira-header" },
-          canBack ? h("button", {
-            type: "button",
-            className: "jira-icon-button",
+          canBack ? h(Button, {
+            variant: "ghost",
+            size: "sm",
             "aria-label": translate("back"),
             title: translate("back"),
-            onClick: screen === "issue" ? backToList : cancelSettings
+            onClick: backToList
           }, h(
             "svg",
             { width: 16, height: 16, viewBox: "0 0 16 16", fill: "none", "aria-hidden": true },
             h("path", { d: "M10 3 5 8l5 5", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" })
           )) : null,
-          phase !== "setup" ? h(
+          h(
             "div",
             { className: "jira-header-text" },
             h(
@@ -1680,14 +1605,19 @@
               h(JiraGlyph, { size: 18, className: "jira-header-logo" }),
               screen === "issue" && issueKey !== "" ? h("div", { className: "jira-header-title" }, issueKey) : null
             )
-          ) : h("div", { className: "jira-header-title" }, translate("setup.title")),
-          phase !== "setup" ? h("button", {
-            type: "button",
-            className: "jira-icon-button",
+          ),
+          h(Button, {
+            variant: "ghost",
+            size: "sm",
             "aria-label": translate("refresh"),
             title: translate("refresh"),
-            disabled: phase !== "ready" || (screen === "list" ? listLoading !== null : detailLoading),
+            disabled: phase === "opening" || phase === "ready" && (screen === "list" ? listLoading !== null : detailLoading),
             onClick: () => {
+              if (phase === "disconnected") {
+                const controller = new AbortController();
+                void start(controller, true);
+                return;
+              }
               if (screen === "issue") {
                 void refreshDetail();
               } else {
@@ -1698,68 +1628,34 @@
             "svg",
             { width: 16, height: 16, viewBox: "0 0 16 16", fill: "none", "aria-hidden": true },
             h("path", { d: "M13 8a5 5 0 1 1-1.5-3.6M13 2.5V6h-3.5", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" })
-          )) : null,
-          phase !== "setup" && screen !== "issue" ? h("button", {
-            type: "button",
-            className: "jira-icon-button",
-            "aria-label": translate("settings"),
-            title: translate("settings"),
-            disabled: phase === "opening" || phase === "setup",
-            onClick: openSettings
-          }, h(
-            "svg",
-            { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", "aria-hidden": true },
-            h("circle", { cx: 12, cy: 12, r: 3, stroke: "currentColor", strokeWidth: 2 }),
-            h("path", { d: "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" })
-          )) : null
+          ))
         );
       }
-      function renderSetup() {
+      function renderDisconnected() {
         return h(
           "div",
           { className: "jira-scroll" },
           h(
-            "form",
-            { className: "jira-form", onSubmit: saveConnection },
-            h("p", { className: "jira-hint jira-setup-hint" }, translate("setup.hint")),
+            "div",
+            { className: "jira-notice" },
+            h("div", { className: "jira-notice-title" }, translate("disconnected.title")),
             h(
-              "label",
-              { className: "jira-label" },
-              translate("setup.site"),
-              h("input", {
-                className: "jira-input",
-                type: "text",
-                inputMode: "url",
-                value: setupSite,
-                autoComplete: "off",
-                spellCheck: false,
-                placeholder: translate("setup.sitePlaceholder"),
-                onChange: (event) => setSetupSite(event.target.value)
-              })
+              "div",
+              { className: "jira-notice-text" },
+              disconnectReason === "invalid-credentials" ? translate("disconnected.expired") : translate("disconnected.hint")
             ),
-            h(
-              "label",
-              { className: "jira-label" },
-              translate("setup.pat"),
-              h("input", {
-                className: "jira-input",
-                type: "password",
-                value: setupPat,
-                autoComplete: "off",
-                spellCheck: false,
-                placeholder: translate("setup.patPlaceholder"),
-                onChange: (event) => setSetupPat(event.target.value)
-              })
-            ),
-            setupError === null ? null : h(Failure, { error: setupError, t: translate }),
             h(
               "div",
               { className: "jira-actions" },
-              h(
-                "button",
-                { type: "submit", className: "jira-button jira-button-primary", disabled: setupBusy },
-                setupBusy ? translate("setup.connecting") : translate("setup.connect")
-              )
+              h(Button, {
+                variant: "ghost",
+                size: "sm",
+                disabled: listLoading !== null,
+                onClick: () => {
+                  const controller = new AbortController();
+                  void start(controller, true);
+                }
+              }, translate("refresh"))
             )
           )
         );
@@ -1794,44 +1690,35 @@
       function analysisPrompt() {
         const issue = detail?.issue;
         if (issue === null || issue === void 0) return "";
-        const chinese = localeId !== "en";
-        const status = issue.status?.name ?? "";
-        const priority = issue.priority?.name ?? "";
-        const extraSkills = selectedSkills.filter((name) => name !== ANALYSIS_SKILL);
+        const extraSkills = selectedSkills.filter((name) => name !== SKILL_NAME);
         const lines = [];
-        if (chinese) {
-          lines.push(`\u5148\u8C03\u7528 skill \u5DE5\u5177\u52A0\u8F7D ${ANALYSIS_SKILL}\uFF0C\u6309\u5B83\u7684\u6B65\u9AA4\u5206\u6790\u8FD9\u4E2A Jira issue\u3002`);
-          if (extraSkills.length > 0) {
-            lines.push(`\u53E6\u5916\uFF0C\u5148\u52A0\u8F7D\u8FD9\u4E9B\u989D\u5916 skill \u5E76\u9075\u5FAA\u5B83\u4EEC\u7684\u8981\u6C42\uFF1A${extraSkills.join("\u3001")}\u3002`);
-          }
-          lines.push(`\u5982\u9700\u6700\u65B0\u6570\u636E\uFF0C\u8C03\u7528 jira_issue \u5DE5\u5177\uFF08key: ${issue.key}\uFF09\u3002`);
-          lines.push("", `Jira issue\uFF1A${issue.key} ${issue.summary}`);
-          lines.push(`\u72B6\u6001\uFF1A${status || "\u2014"}\uFF1B\u7C7B\u578B\uFF1A${issue.issuetype || "\u2014"}\uFF1B\u4F18\u5148\u7EA7\uFF1A${priority || "\u2014"}\uFF1B\u7ECF\u529E\u4EBA\uFF1A${issue.assignee || "\u2014"}`);
-          if (issue.description !== "") lines.push("", "\u63CF\u8FF0\uFF1A", truncateText(issue.description, 2e3));
-        } else {
-          lines.push(`First load the ${ANALYSIS_SKILL} skill with the skill tool and follow its steps to analyze this Jira issue.`);
-          if (extraSkills.length > 0) {
-            lines.push(`Also load these extra skills first and follow their requirements: ${extraSkills.join(", ")}.`);
-          }
-          lines.push(`For live data, call the jira_issue tool (key: ${issue.key}).`);
-          lines.push("", `Jira issue: ${issue.key} ${issue.summary}`);
-          lines.push(`Status: ${status || "-"}; Type: ${issue.issuetype || "-"}; Priority: ${priority || "-"}; Assignee: ${issue.assignee || "-"}`);
-          if (issue.description !== "") lines.push("", "Description:", truncateText(issue.description, 2e3));
+        lines.push(translate("analyze.prompt.intro", { skill: SKILL_NAME }));
+        if (extraSkills.length > 0) {
+          lines.push(translate("analyze.prompt.extraSkills", { skills: extraSkills.join(translate("list.separator")) }));
         }
+        lines.push(translate("analyze.prompt.liveData", { key: issue.key }));
+        lines.push("", translate("analyze.prompt.issue", { key: issue.key, summary: issue.summary }));
+        lines.push(translate("analyze.prompt.state", {
+          status: issue.status?.name || "-",
+          type: issue.issuetype || "-",
+          priority: issue.priority?.name || "-",
+          assignee: issue.assignee || "-"
+        }));
+        if (issue.description !== "") lines.push("", translate("analyze.prompt.description"), truncateText(issue.description, 2e3));
         const comments = Array.isArray(detail?.comments?.comments) ? detail.comments.comments.slice(-5) : [];
         if (comments.length > 0) {
-          lines.push("", chinese ? "\u6700\u8FD1\u8BC4\u8BBA\uFF1A" : "Recent comments:");
-          comments.forEach((comment) => lines.push(`- ${comment.author || (chinese ? "\uFF08\u672A\u77E5\uFF09" : "unknown")}: ${truncateText(comment.body, 300)}`));
+          lines.push("", translate("analyze.prompt.comments"));
+          comments.forEach((comment) => lines.push(`- ${comment.author || translate("analyze.prompt.unknown")}: ${truncateText(comment.body, 300)}`));
         }
         if (Array.isArray(issue.attachments) && issue.attachments.length > 0) {
-          lines.push("", `${chinese ? "\u9644\u4EF6" : "Attachments"}: ${issue.attachments.map((attachment) => attachment.filename).join(chinese ? "\u3001" : ", ")}`);
+          lines.push("", `${translate("analyze.prompt.attachments")}: ${issue.attachments.map((attachment) => attachment.filename).join(translate("list.separator"))}`);
         }
         const ready = sources.filter((source) => source.path && source.branch && !source.error && !source.loading);
         if (ready.length > 0) {
-          lines.push("", chinese ? "\u6E90\u7801\u4E0E\u5206\u652F\uFF08\u8BF7\u5728\u8FD9\u4E9B\u8DEF\u5F84\u4E2D\u5B9A\u4F4D\u4EE3\u7801\uFF0C\u4E0D\u8981\u4FEE\u6539\u4EE3\u7801\uFF09\uFF1A" : "Source paths and branches (locate code in these paths; do not modify code):");
+          lines.push("", translate("analyze.prompt.source"));
           ready.forEach((source) => lines.push(`- ${source.path} @ ${source.branch}`));
         }
-        lines.push("", chinese ? "\u8981\u6C42\uFF1A\u53EA\u5206\u6790\u3001\u4E0D\u4FEE\u6539 Jira\u3002\u8BF7\u7ED9\u51FA\u95EE\u9898\u5B9A\u4F4D\u3001\u5F71\u54CD\u9762\u3001\u590D\u73B0/\u9A8C\u8BC1\u6B65\u9AA4\u548C\u4FEE\u590D\u5EFA\u8BAE\u3002" : "Requirements: analyze only; do not modify Jira. Cover the root cause, impact, reproduction or verification steps, and a suggested fix.");
+        lines.push("", translate("analyze.prompt.requirements"));
         return lines.join("\n");
       }
       async function analyzeCurrent() {
@@ -1898,13 +1785,13 @@
             h(
               "div",
               { className: "jira-actions" },
-              h("button", {
-                type: "button",
-                className: "jira-button jira-button-primary",
+              h(Button, {
+                variant: "primary",
+                size: "sm",
                 disabled: listLoading !== null,
                 onClick: () => runQuery(query)
               }, translate("filter.query")),
-              h("button", { type: "button", className: "jira-button", onClick: () => setAdvanced(false) }, translate("filters.basic"))
+              h(Button, { variant: "ghost", size: "sm", onClick: () => setAdvanced(false) }, translate("filters.basic"))
             )
           );
         }
@@ -1937,12 +1824,23 @@
         if (filters.unresolvedOnly === false) {
           activeFilters.push({ key: "unresolvedOnly", label: translate("filters.unresolved"), value: translate("filters.all") });
         }
+        const chipFilter = (key, labelKey, options, searchKey) => h(MultiSelect, {
+          label: translate(labelKey),
+          options,
+          selected: listOf(key),
+          allLabel: any,
+          doneLabel: translate("filters.done"),
+          searchPlaceholder: translate(searchKey),
+          clearLabel: translate("filters.clearSearch"),
+          noMatchLabel: translate("filters.noMatch"),
+          onChange: (next) => setFilters((current) => ({ ...current, [key]: next }))
+        });
         function clearFilter(key) {
           setFilters((current) => key === "assignee" ? { ...current, assignee: "currentUser" } : key === "unresolvedOnly" ? { ...current, unresolvedOnly: true } : { ...current, [key]: [] });
         }
         const chip = (key, labelKey, value) => h(
-          "span",
-          { key, className: "jira-filter-chip jira-chip-active" },
+          Pill,
+          { key, active: true, className: "jira-filter-chip" },
           h("span", { className: "jira-chip-key" }, labelKey),
           h("span", { className: "jira-chip-value" }, value),
           h("button", {
@@ -1959,67 +1857,22 @@
             "div",
             { className: "jira-filter-bar" },
             h(
-              "button",
+              Pill,
               {
-                type: "button",
+                onClick: () => setFiltersOpen((open) => !open),
                 className: "jira-filter-chip jira-filter-chip-toggle",
-                "aria-expanded": filtersOpen,
-                onClick: () => setFiltersOpen((open) => !open)
+                "aria-expanded": filtersOpen
               },
               h("span", { className: "jira-chip-key" }, translate("filters.toggle")),
               activeFilters.length > 0 ? h("span", { className: "jira-chip-count" }, String(activeFilters.length)) : null,
               h("span", { className: "jira-chip-caret", "aria-hidden": true }, filtersOpen ? "\u25B4" : "\u25BE")
             ),
-            filtersOpen ? h(MultiSelect, {
-              variant: "chip",
-              label: translate("filters.project"),
-              options: projectOptions,
-              selected: listOf("projects"),
-              allLabel: any,
-              doneLabel: translate("filters.done"),
-              searchPlaceholder: translate("filters.findProject"),
-              clearLabel: translate("filters.clearSearch"),
-              noMatchLabel: translate("filters.noMatch"),
-              onChange: (next) => setFilters((current) => ({ ...current, projects: next }))
-            }) : null,
-            filtersOpen ? h(MultiSelect, {
-              variant: "chip",
-              label: translate("filters.issueType"),
-              options: optionsOf(issueTypes),
-              selected: listOf("issueTypes"),
-              allLabel: any,
-              doneLabel: translate("filters.done"),
-              searchPlaceholder: translate("filters.findIssueType"),
-              clearLabel: translate("filters.clearSearch"),
-              noMatchLabel: translate("filters.noMatch"),
-              onChange: (next) => setFilters((current) => ({ ...current, issueTypes: next }))
-            }) : null,
-            filtersOpen ? h(MultiSelect, {
-              variant: "chip",
-              label: translate("filters.status"),
-              options: optionsOf(statuses),
-              selected: listOf("statuses"),
-              allLabel: any,
-              doneLabel: translate("filters.done"),
-              searchPlaceholder: translate("filters.findStatus"),
-              clearLabel: translate("filters.clearSearch"),
-              noMatchLabel: translate("filters.noMatch"),
-              onChange: (next) => setFilters((current) => ({ ...current, statuses: next }))
-            }) : null,
-            filtersOpen ? h(MultiSelect, {
-              variant: "chip",
-              label: translate("filters.priority"),
-              options: optionsOf(priorities),
-              selected: listOf("priorities"),
-              allLabel: any,
-              doneLabel: translate("filters.done"),
-              searchPlaceholder: translate("filters.findPriority"),
-              clearLabel: translate("filters.clearSearch"),
-              noMatchLabel: translate("filters.noMatch"),
-              onChange: (next) => setFilters((current) => ({ ...current, priorities: next }))
-            }) : null,
+            filtersOpen ? chipFilter("projects", "filters.project", projectOptions, "filters.findProject") : null,
+            filtersOpen ? chipFilter("issueTypes", "filters.issueType", optionsOf(issueTypes), "filters.findIssueType") : null,
+            filtersOpen ? chipFilter("statuses", "filters.status", optionsOf(statuses), "filters.findStatus") : null,
+            filtersOpen ? chipFilter("priorities", "filters.priority", optionsOf(priorities), "filters.findPriority") : null,
             filtersOpen ? h(
-              "span",
+              Pill,
               { className: "jira-filter-chip jira-filter-chip-select" },
               h("span", { className: "jira-chip-key" }, translate("filters.assignee")),
               h(
@@ -2039,7 +1892,7 @@
               )
             ) : null,
             filtersOpen && assigneeMode === "custom" ? h(
-              "span",
+              Pill,
               { className: "jira-filter-chip jira-filter-chip-input" },
               h("input", {
                 className: "jira-chip-input-field",
@@ -2052,7 +1905,7 @@
               })
             ) : null,
             filtersOpen ? h(
-              "label",
+              Pill,
               { className: "jira-filter-chip jira-filter-chip-check" },
               h("input", {
                 type: "checkbox",
@@ -2080,21 +1933,21 @@
           h(
             "div",
             { className: "jira-actions jira-filter-actions" },
-            h("button", {
-              type: "button",
-              className: "jira-button jira-button-solid",
+            h(Button, {
+              variant: "primary",
+              size: "sm",
               disabled: listLoading !== null,
               onClick: () => runFilters()
             }, translate("filters.search")),
-            h("button", {
-              type: "button",
-              className: "jira-button",
+            h(Button, {
+              variant: "ghost",
+              size: "sm",
               disabled: listLoading !== null,
               onClick: resetFilters
             }, translate("filters.reset")),
-            h("button", {
-              type: "button",
-              className: "jira-button jira-button-quiet",
+            h(Button, {
+              variant: "ghost",
+              size: "sm",
               onClick: () => setAdvanced(true)
             }, translate("filters.advanced"))
           ),
@@ -2181,9 +2034,9 @@
             "div",
             { className: "jira-more" },
             h("span", { className: "jira-hint" }, translate("list.progress", { loaded: issues.length, total })),
-            h("button", {
-              type: "button",
-              className: "jira-button",
+            h(Button, {
+              variant: "ghost",
+              size: "sm",
               disabled: listLoading !== null,
               onClick: loadMore
             }, listLoading === "append" ? translate("list.loadingMore") : translate("list.more"))
@@ -2193,7 +2046,7 @@
       function renderDetail() {
         const issue = detail?.issue ?? null;
         const comments = detail?.comments ?? null;
-        const listSeparator = localeTag(localeId).startsWith("zh") ? "\u3001" : ", ";
+        const listSeparator = translate("list.separator");
         const listText = (items) => Array.isArray(items) && items.length > 0 ? items.join(listSeparator) : "";
         const dateText = (iso) => typeof iso === "string" && iso !== "" ? formatDateTime(iso, localeId) : "";
         const customValues = new Map(
@@ -2205,7 +2058,7 @@
         };
         const hasValue = (value) => value !== "" && value !== null && value !== void 0;
         const toggleField = (key) => setExpandedFields((current) => current.includes(key) ? current.filter((item) => item !== key) : current.concat(key));
-        const pill = (tone, text) => h("span", { className: `jira-pill jira-pill-${tone}` }, text);
+        const pill = (tone, text) => h(Tag, { tone: TAG_TONE[tone] ?? "neutral" }, text);
         const statusTone = issue?.status?.category === "done" ? "success" : issue?.status?.category === "indeterminate" ? "warn" : "brand";
         const attachments = sortAttachments(Array.isArray(issue?.attachments) ? issue.attachments : []);
         const progressPercent = attachmentProgress === null ? 0 : Math.min(100, Math.max(0, Math.round(
@@ -2226,12 +2079,7 @@
             key: "status",
             label: translate("field.status"),
             value: issue?.status?.name ?? "",
-            node: () => nextTransitions.length === 0 ? h(
-              "span",
-              { className: `jira-pill jira-pill-${statusTone}` },
-              h("span", { className: "jira-pill-dot" }),
-              issue.status.name
-            ) : h(
+            node: () => nextTransitions.length === 0 ? h(Tag, { tone: TAG_TONE[statusTone] ?? "neutral" }, issue.status.name) : h(
               "div",
               { className: "jira-status-edit" },
               h(
@@ -2250,8 +2098,9 @@
                   transition.to.name
                 ))
               ),
-              transitionId === "" ? null : h("button", {
-                type: "button",
+              transitionId === "" ? null : h(Button, {
+                variant: "ghost",
+                size: "sm",
                 className: "jira-status-confirm",
                 disabled: transitionBusy,
                 title: translate("transition.submit"),
@@ -2362,18 +2211,19 @@
               h(
                 "div",
                 { className: "jira-attachment-bar" },
-                h("button", {
-                  type: "button",
-                  className: "jira-button",
+                h(Button, {
+                  variant: "ghost",
+                  size: "sm",
                   disabled: attachmentBusy,
                   title: attachmentDirName === "" ? translate("attachment.chooseFolder") : translate("attachment.folder", { name: attachmentDirName }),
                   onClick: () => void chooseAttachmentFolder()
                 }, attachmentDirName === "" ? translate("attachment.chooseFolder") : attachmentDirName),
                 h(
-                  "button",
+                  Button,
                   {
-                    type: "button",
-                    className: "jira-button jira-button-primary jira-download-button",
+                    variant: "primary",
+                    size: "sm",
+                    className: "jira-download-button",
                     disabled: attachmentBusy || selectedAttachments.length === 0,
                     "aria-label": attachmentProgress === null ? translate("attachment.downloadSelected", { count: selectedAttachments.length }) : translate("attachment.downloading", {
                       current: attachmentProgress.index + 1,
@@ -2470,9 +2320,9 @@
                 h(
                   "div",
                   { className: "jira-actions" },
-                  h("button", {
-                    type: "button",
-                    className: "jira-button jira-button-primary",
+                  h(Button, {
+                    variant: "primary",
+                    size: "sm",
                     disabled: commentBusy || commentText.trim() === "",
                     onClick: () => void submitComment()
                   }, commentBusy ? translate("comment.sending") : translate("comment.send"))
@@ -2518,9 +2368,9 @@
                 h("option", { value: "" }, source.path === "" ? translate("analyze.branchPlaceholder") : translate("analyze.branchNone")),
                 source.branches.map((branch) => h("option", { key: branch, value: branch }, branch))
               ),
-              sources.length > 1 ? h("button", {
-                type: "button",
-                className: "jira-icon-button jira-source-remove",
+              sources.length > 1 ? h(Button, {
+                variant: "ghost",
+                size: "sm",
                 "aria-label": translate("analyze.remove"),
                 title: translate("analyze.remove"),
                 onClick: () => setSources((current) => current.filter((item) => item.id !== source.id))
@@ -2585,7 +2435,7 @@
       }
       let body;
       if (phase === "opening") body = h(Loading, { label: translate("loading") });
-      else if (phase === "setup") body = renderSetup();
+      else if (phase === "disconnected") body = renderDisconnected();
       else if (phase === "failed") {
         body = h(
           "div",
@@ -2605,17 +2455,161 @@
     };
   }
 
+  // client/settings.js
+  function accountName(account) {
+    if (typeof account === "string") return account;
+    if (typeof account?.displayName === "string" && account.displayName !== "") return account.displayName;
+    if (typeof account?.name === "string" && account.name !== "") return account.name;
+    return "";
+  }
+  function createJiraSettings({ ctx, ui }) {
+    const { h, React, primitives } = ui;
+    const { SettingsForm, SettingsSecretField, SettingsValueField } = primitives;
+    const { Failure } = makeComponents(ui);
+    const translate = makeTranslator(ctx);
+    return function JiraSettingsSection() {
+      const [site, setSite] = React.useState("");
+      const [pat, setPat] = React.useState("");
+      const [stored, setStored] = React.useState("");
+      const [account, setAccount] = React.useState(null);
+      const [configured, setConfigured] = React.useState(false);
+      const [busy, setBusy] = React.useState(false);
+      const [error, setError] = React.useState(null);
+      const [saved, setSaved] = React.useState(false);
+      React.useEffect(() => {
+        let cancelled = false;
+        const controller = new AbortController();
+        void (async () => {
+          try {
+            const status = await readStatus(controller.signal);
+            if (cancelled) return;
+            setSite(status.siteUrl);
+            setStored(status.siteUrl);
+            setAccount(status.account);
+            setConfigured(status.configured === true);
+          } catch (err) {
+            if (cancelled || isAbort(err)) return;
+            if (err?.code === "invalid-credentials") {
+              setSite(typeof err.details?.siteUrl === "string" ? err.details.siteUrl : "");
+              setAccount(null);
+              setConfigured(false);
+              setError(err);
+              return;
+            }
+            setError(err);
+          }
+        })();
+        return () => {
+          cancelled = true;
+          controller.abort();
+        };
+      }, []);
+      async function save() {
+        if (busy) return;
+        if (site.trim() === "") {
+          setError({ code: "setup", message: translate("setup.errorSite") });
+          return;
+        }
+        if (pat.trim() === "") {
+          setError({ code: "setup", message: translate("setup.errorPat") });
+          return;
+        }
+        setBusy(true);
+        setError(null);
+        setSaved(false);
+        try {
+          const value = await callHost("connect", { siteUrl: site, pat });
+          const address = typeof value?.siteUrl === "string" && value.siteUrl !== "" ? value.siteUrl : site;
+          setSite(address);
+          setStored(address);
+          setAccount(value?.account ?? null);
+          setConfigured(true);
+          setPat("");
+          setSaved(true);
+        } catch (err) {
+          if (!isAbort(err)) setError(err);
+        } finally {
+          setBusy(false);
+        }
+      }
+      return h(SettingsForm, {
+        labels: {
+          unavailable: translate("settings.unavailable"),
+          readOnly: translate("settings.readOnly"),
+          saveFailed: translate("settings.saveFailed"),
+          save: translate("setup.connect"),
+          saving: translate("setup.connecting")
+        },
+        state: {
+          available: true,
+          writable: true,
+          dirty: site !== stored || pat !== "",
+          invalid: site.trim() === "" || pat.trim() === "",
+          saving: busy,
+          failed: false
+        },
+        onSave: () => {
+          void save();
+        },
+        onDiscard: () => setPat(""),
+        children: h(
+          "div",
+          { className: "jira-settings" },
+          h("h3", { className: "jira-settings-title" }, translate("settings.title")),
+          h("p", { className: "jira-hint" }, translate("settings.hint")),
+          configured ? h(
+            "p",
+            { className: "jira-settings-state" },
+            h("span", { className: "jira-chip-key" }, translate("settings.state")),
+            h(
+              "span",
+              { className: "jira-settings-value" },
+              site,
+              account === null ? null : h("span", { className: "jira-settings-account" }, ` \xB7 ${accountName(account)}`)
+            )
+          ) : null,
+          h(SettingsValueField, {
+            id: "jira-site",
+            label: translate("setup.site"),
+            text: site,
+            placeholder: translate("setup.sitePlaceholder"),
+            overridden: false,
+            overriddenLabel: "",
+            resetLabel: "",
+            invalidLabel: translate("setup.errorSite"),
+            invalid: site.trim() === "",
+            disabled: busy,
+            onEdit: setSite
+          }),
+          h(SettingsSecretField, {
+            id: "jira-pat",
+            label: translate("setup.pat"),
+            hint: translate("settings.hint"),
+            text: pat,
+            configured,
+            stateLabel: configured ? translate("settings.configured") : translate("settings.notConfigured"),
+            disabled: busy,
+            onEdit: setPat
+          }),
+          error === null ? null : h(Failure, { error, t: translate }),
+          saved ? h("p", { className: "jira-success" }, translate("settings.saved")) : null
+        )
+      });
+    };
+  }
+
   // client/main.js
   window.__ModuleLoader__.load({
     id: PACKAGE_NAME,
     factory(require2) {
       const React = require2("react");
       const h = React.createElement;
-      const ui = { h, React };
-      const { JiraGlyph, JiraMark } = makeIcons(ui);
+      const { JiraGlyph, JiraMark } = makeIcons({ h, React });
       return {
         inject: INJECT,
         apply(ctx) {
+          const primitives = require2("@deepseek-ai/dsh-client-ui-primitives/client");
+          const ui = { h, React, primitives };
           try {
             ctx.effect(() => ctx.locale.register(NS, DICTIONARIES), "dsh-jira-board: dictionaries");
           } catch (error) {
@@ -2630,14 +2624,7 @@
               style.remove();
             };
           }, "dsh-jira-board: styles");
-          function translate(key, params) {
-            try {
-              const value = ctx.locale.bind(NS)(key, params);
-              return typeof value === "string" && value !== "" ? value : fill(DICTIONARIES.zh[key] ?? key, params);
-            } catch {
-              return fill(DICTIONARIES.zh[key] ?? key, params);
-            }
-          }
+          const translate = makeTranslator(ctx);
           ctx.effect(() => ctx.sidebarRightTabs.register({
             id: PACKAGE_NAME,
             kind: TAB_KIND,
@@ -2651,6 +2638,20 @@
               icon: JiraMark
             }]
           }), "dsh-jira-board: tab type");
+          ctx.effect(() => {
+            try {
+              return ctx.slots.inject("settings.section", () => ctx.slots.register({
+                name: "settings.section",
+                id: "jira",
+                order: 30,
+                label: () => translate("settings.title"),
+                locale: NS
+              }, createJiraSettings({ ctx, ui })));
+            } catch (error) {
+              console.warn("dsh-jira-board: the settings shell is unavailable", error);
+              return void 0;
+            }
+          }, "dsh-jira-board: settings section");
           ctx.effect(() => ctx.slots.inject("sidebar.right.pane.tab", () => ctx.slots.register({
             name: "sidebar.right.pane.tab",
             key: PACKAGE_NAME,

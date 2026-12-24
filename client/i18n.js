@@ -1,13 +1,13 @@
 /**
  * Translation plumbing for the panel.
  *
- * `fill` substitutes `{name}` placeholders; `translateOf` builds the panel's
- * translate function from the slot's `t`, falling back to the bundled Chinese
- * dictionary; `describeError` turns a thrown value into readable, localized
- * copy. All pure — none of them need React.
+ * `fill` substitutes `{name}` placeholders; `makeTranslator` builds the
+ * plugin's translate function from the slot's `t` or the locale service,
+ * falling back to the bundled Chinese dictionary; `describeError` turns a
+ * thrown value into readable, localized copy. All pure — none of them need React.
  */
 import { DICTIONARIES } from './dictionaries.js'
-import { LOCALIZED_ERROR_CODES } from './constants.js'
+import { LOCALIZED_ERROR_CODES, NS } from './constants.js'
 
 /**
  * Fill `{name}` placeholders for the dictionary fallback used before the
@@ -22,16 +22,20 @@ export function fill(template, params) {
 }
 
 /**
- * Build a translate function from the slot's `t`, falling back to the
- * plugin's own Chinese dictionary.
- * @param {Function | undefined} t the slot's translate function.
+ * Build the plugin's translate function: the slot's own `t` when the surface
+ * supplies one, the locale service otherwise, and the bundled Chinese
+ * dictionary as the last fallback.
+ * @param {object} ctx the plugin context.
+ * @param {Function} [t] the slot's translate function.
  * @returns {(key: string, params?: Record<string, unknown>) => string} translate.
  */
-export function translateOf(t) {
-  if (typeof t !== 'function') return (key, params) => fill(DICTIONARIES.zh[key] ?? key, params)
+export function makeTranslator(ctx, t) {
+  const read = typeof t === 'function'
+    ? (key, params) => t(key, params)
+    : (key, params) => ctx.locale.bind(NS)(key, params)
   return (key, params) => {
     try {
-      const value = t(key, params)
+      const value = read(key, params)
       return typeof value === 'string' && value !== '' ? value : fill(DICTIONARIES.zh[key] ?? key, params)
     } catch {
       return fill(DICTIONARIES.zh[key] ?? key, params)

@@ -36,7 +36,7 @@ const SAFE_URL = /^(https?:|mailto:|\/)/i
  * @param {string} raw URL from Jira's rendered HTML.
  * @returns {string} a URL the browser may load, or an empty string.
  */
-export function proxiedUrl(raw, siteUrl) {
+function proxiedUrl(raw, siteUrl) {
   const value = typeof raw === 'string' ? raw.trim() : ''
   if (value === '') return ''
   const secure = /\/secure\/attachment\/(\d+)(?:\/([^?#]*))?/.exec(value)

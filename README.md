@@ -7,6 +7,7 @@ A **Jira panel** for DeepSeek Harness (DSH): open a Jira tab in the session's ri
 ## Features
 
 - **Right sidebar tab**: open it from the sidebar's *Add / Guide* list by choosing **Jira**; the tab is saved with the session layout.
+- **Connection settings live in DSH's Settings panel**: the Jira address and the PAT are entered under *Settings → Jira connection*; the panel header keeps only back and refresh.
 - **Structured filters** (the counterpart of Jira's own filter bar):
   - Project, issue type, status and priority: **searchable multi-select dropdowns** whose options come from the site's metadata. Only one dropdown is open at a time, and options hidden by the search stay selected.
   - The filters live in one wrapping row of chips — each chip carries its own name and current value — so the row reflows as the sidebar is resized.
@@ -51,9 +52,11 @@ The desktop app uses the `desktop` profile; restart DSH or refresh the page afte
 
 ## First connection
 
-1. Open the session's right sidebar and choose *Add / Guide* → **Jira**;
+The connection is configured in DSH's own Settings panel; the panel itself no longer carries a settings entry:
+
+1. Open **Settings** (the gear at the bottom of the sidebar, or `⌘,`) and pick **Jira connection** in the navigation;
 2. Enter the **Jira address** (for example `https://jira.example.com`; a bare hostname works too) and a **personal access token (PAT)**, then press *Save and connect*. For an internal site served over plain HTTP, include the `http://` prefix (`http://jira.corp.local:8080`); an address without a scheme is still resolved as HTTPS;
-3. Once connected, the filters above are ready to use; the gear button rotates the PAT.
+3. Back in the session, open the sidebar and choose *Add / Guide* → **Jira**. The panel picks the saved connection up on its own; rotating the PAT later only means filling the form in again.
 
 ## Default filter
 
@@ -99,6 +102,7 @@ This repository was first forked from <https://github.com/kikokikoTHU/dsh-my-jir
 ## Layout
 
 ```
+shared.js           The names and routes both halves share (package, routes, skill name)
 index.js            Host half: registers the /api/dsh-jira-board/rpc and attachment routes, the jira_issue tool and the analysis skill
 lib/jira.js         Jira Server REST v2 client and field mapping
 lib/rpc.js          Panel request dispatch, filter-to-JQL assembly, branch reading

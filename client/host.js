@@ -49,6 +49,21 @@ export async function callHost(op, args, signal) {
 }
 
 /**
+ * Read the stored connection, normalized for the panel and the settings page.
+ * @param {AbortSignal} [signal] request cancellation.
+ * @returns {Promise<{configured: boolean, siteUrl: string, account: string|null, defaultJql: string}>} the connection state.
+ */
+export async function readStatus(signal) {
+  const value = await callHost('status', {}, signal)
+  return {
+    configured: value?.configured === true,
+    siteUrl: typeof value?.siteUrl === 'string' ? value.siteUrl : '',
+    account: value?.account ?? null,
+    defaultJql: typeof value?.defaultJql === 'string' ? value.defaultJql.trim() : '',
+  }
+}
+
+/**
  * Whether a thrown value is this panel's own cancellation.
  * @param {any} error thrown value.
  * @returns {boolean} true for an aborted or cancelled request.

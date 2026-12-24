@@ -14,22 +14,29 @@
  */
 import { INJECT, PACKAGE_NAME, NS, TAB_KIND } from './constants.js'
 import { DICTIONARIES } from './dictionaries.js'
-import { fill } from './i18n.js'
+import { makeTranslator } from './i18n.js'
 import { CSS } from './styles.js'
 import { makeIcons } from './icons.js'
 import { createJiraPanel, createJiraPanelTitle } from './panel.js'
+import { createJiraSettings } from './settings.js'
 
 window.__ModuleLoader__.load({
   id: PACKAGE_NAME,
   factory(require) {
     const React = require('react')
     const h = React.createElement
-    const ui = { h, React }
-    const { JiraGlyph, JiraMark } = makeIcons(ui)
+    const { JiraGlyph, JiraMark } = makeIcons({ h, React })
 
     return {
       inject: INJECT,
       apply(ctx) {
+        // DSH's own UI atoms (buttons, chips, tags, notices). They are part of
+        // the shared client baseline, so the host answers this request without
+        // the plugin declaring an external. Reading them here — not in the
+        // factory — keeps the row order irrelevant: every baseline row has
+        // arrived by the time a plugin activates.
+        const primitives = require('@deepseek-ai/dsh-client-ui-primitives/client')
+        const ui = { h, React, primitives }
         try {
           ctx.effect(() => ctx.locale.register(NS, DICTIONARIES), 'dsh-jira-board: dictionaries')
         } catch (error) {
@@ -44,20 +51,7 @@ window.__ModuleLoader__.load({
           return () => { style.remove() }
         }, 'dsh-jira-board: styles')
 
-        /**
-         * Read one label in the current language.
-         * @param {string} key dictionary key.
-         * @param {Record<string, unknown>} [params] placeholder values.
-         * @returns {string} the label.
-         */
-        function translate(key, params) {
-          try {
-            const value = ctx.locale.bind(NS)(key, params)
-            return typeof value === 'string' && value !== '' ? value : fill(DICTIONARIES.zh[key] ?? key, params)
-          } catch {
-            return fill(DICTIONARIES.zh[key] ?? key, params)
-          }
-        }
+        const translate = makeTranslator(ctx)
 
         ctx.effect(() => ctx.sidebarRightTabs.register({
           id: PACKAGE_NAME,
@@ -72,6 +66,25 @@ window.__ModuleLoader__.load({
             icon: JiraMark,
           }],
         }), 'dsh-jira-board: tab type')
+
+        // The Jira connection (address and PAT) lives in DSH's own Settings
+        // panel, as one section beside the host's pages. The slot belongs to
+        // the settings shell, so a deployment without it only loses the
+        // section — the panel keeps working.
+        ctx.effect(() => {
+          try {
+            return ctx.slots.inject('settings.section', () => ctx.slots.register({
+              name: 'settings.section',
+              id: 'jira',
+              order: 30,
+              label: () => translate('settings.title'),
+              locale: NS,
+            }, createJiraSettings({ ctx, ui })))
+          } catch (error) {
+            console.warn('dsh-jira-board: the settings shell is unavailable', error)
+            return undefined
+          }
+        }, 'dsh-jira-board: settings section')
 
         ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
           name: 'sidebar.right.pane.tab',
