@@ -407,7 +407,6 @@
     ".jira-header-logo{flex:none;color:var(--dsw-alias-label-primary)}",
     ".jira-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:10px 12px 18px}",
     ".jira-loading{display:flex;align-items:center;gap:8px;padding:16px 4px;color:var(--dsw-alias-label-tertiary);font-size:12px}",
-    ".jira-form{display:flex;flex-direction:column;gap:12px}",
     ".jira-settings{display:flex;flex-direction:column;gap:12px;max-width:520px}",
     ".jira-settings-title{margin:0;font-size:14px;line-height:20px;font-weight:600;color:var(--dsw-alias-label-primary)}",
     ".jira-settings-state{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin:0;font-size:12px;line-height:18px}",
@@ -420,9 +419,6 @@
     ".jira-textarea{min-height:64px;resize:vertical;line-height:19px}",
     ".jira-select{appearance:auto;height:30px;padding:0 6px}",
     ".jira-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}",
-    ".jira-notice{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;padding:10px 12px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-bg-layer-1)}",
-    ".jira-notice-title{font-size:12px;line-height:18px;font-weight:500;color:var(--dsw-alias-state-error-primary)}",
-    ".jira-notice-text{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;white-space:pre-wrap}",
     ".jira-success{margin:10px 0 0;font-size:12px;line-height:18px;color:var(--dsw-alias-state-success-primary)}",
     ".jira-empty{padding:28px 8px;color:var(--dsw-alias-label-tertiary);font-size:12px;text-align:center}",
     ".jira-filter{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}",
@@ -444,12 +440,9 @@
     ".jira-chip-native-select{max-width:120px;border:0;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;outline:none}",
     ".jira-chip-input-field{width:150px;height:26px;padding:0 4px;border:0;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;outline:none}",
     ".jira-filter-chip-check{cursor:pointer}",
-    ".jira-chip-check input{width:14px;height:14px;margin:0;accent-color:var(--dsw-alias-brand-primary)}",
-    ".jira-filter-text{width:100%;margin:0}",
+    ".jira-panel .jira-input{width:100%}",
     ".jira-control{box-sizing:border-box;height:28px;width:100%;margin:0;padding:0 8px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;line-height:26px}",
     ".jira-control:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}",
-    ".jira-control-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-    ".jira-link-button{display:inline-flex;align-items:center;text-decoration:none}",
     ".jira-filter-actions{display:flex;align-items:center;gap:6px;margin-top:2px}",
     ".jira-list{display:flex;flex-direction:column;gap:0;margin:0 -12px;padding:0;list-style:none}",
     ".jira-row{display:flex;flex-direction:column;gap:4px;width:100%;padding:10px 12px;border:0;border-bottom:0.5px solid var(--dsw-alias-border-l1);border-radius:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}",
@@ -459,10 +452,8 @@
     ".jira-row-key{flex:none;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums}",
     ".jira-row-title{flex:1;min-width:0;overflow:hidden;font-size:13px;line-height:20px;text-overflow:ellipsis;white-space:nowrap}",
     ".jira-row-meta{display:flex;align-items:center;gap:6px;min-width:0;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary)}",
-    ".jira-meta-chip{display:inline-flex;align-items:center;flex:none;max-width:132px;padding:0 6px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
-    ".jira-meta-chip-priority{color:var(--dsw-alias-label-primary)}",
-    ".jira-meta-chip-none{color:var(--dsw-alias-label-tertiary)}",
-    ".jira-meta-chip-label{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary);background:transparent}",
+    ".jira-meta-chip{flex:none;min-width:0;max-width:132px}",
+    ".jira-meta-chip-text{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     ".jira-meta-reporter{flex:none;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     ".jira-row-time{flex:none;margin-left:auto;white-space:nowrap}",
     ".jira-filter-chip{flex:0 1 auto;min-width:0;max-width:100%}",
@@ -496,11 +487,6 @@
     ".jira-rich table{border-collapse:collapse;margin:0 0 8px}",
     ".jira-rich th,.jira-rich td{padding:4px 6px;border:0.5px solid var(--dsw-alias-border-l2);font-size:12px}",
     ".jira-attachments{display:flex;flex-direction:column;gap:8px}",
-    ".jira-detail-actions{position:relative;margin-left:auto;display:flex;gap:6px}",
-    ".jira-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;display:flex;flex-direction:column;min-width:160px;padding:4px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-bg-layer-1);box-shadow:0 6px 20px rgba(0,0,0,.18)}",
-    ".jira-menu-item{padding:6px 8px;border:0;border-radius:var(--dsw-radius-md);background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;text-align:left;cursor:pointer;white-space:nowrap}",
-    "@media (hover:hover){.jira-menu-item:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}}",
-    ".jira-menu-item:disabled{color:var(--dsw-alias-label-tertiary);cursor:default}",
     ".jira-attachment{display:flex;flex-wrap:wrap;align-items:center;gap:6px}",
     ".jira-attachment-preview{display:block;max-width:100%}",
     ".jira-attachment-preview img{display:block;max-width:100%;max-height:180px;border-radius:var(--dsw-radius-md)}",
@@ -517,11 +503,7 @@
     ".jira-comment-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:2px;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary)}",
     ".jira-comment-author{color:var(--dsw-alias-label-secondary)}",
     ".jira-composer{display:flex;flex-direction:column;gap:6px;margin-top:8px}",
-    ".jira-transition{display:flex;flex-direction:column;gap:8px}",
     ".jira-chip-glyph{flex:none;color:var(--dsw-alias-label-primary)}",
-    ".jira-header-button{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 6px;border:0;border-radius:var(--dsw-radius-md);background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;cursor:pointer}",
-    "@media (hover:hover){.jira-header-button:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}}",
-    ".jira-header-button:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}",
     "@media (max-width:420px){.jira-fields{grid-template-columns:minmax(0,1fr)}}",
     // Jira-like surface: distinct page background, elevated rows and a clear type scale.
     ".jira-header{padding:6px 14px;background:var(--dsw-alias-bg-layer-1)}",
@@ -550,16 +532,15 @@
     ".jira-source-row{display:grid;grid-template-columns:20px 68px minmax(0,1fr) 32px 132px auto;gap:8px;align-items:center}",
     ".jira-source-index{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-bg-layer-1);font-size:11px}",
     ".jira-source-label{font-size:12px;line-height:28px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}",
-    ".jira-source-button{height:28px;padding:0 8px;text-align:left;cursor:pointer}",
+    ".jira-panel .jira-source-button{max-width:100%;justify-content:flex-start}",
+    ".jira-analyze-add{align-self:flex-start;margin:2px 0 12px 96px}",
+    ".jira-source-path{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     ".jira-source-branch{height:28px}",
     ".jira-source-loading{font-size:12px;line-height:28px}",
     ".jira-source-error{margin:0 0 0 96px;color:var(--dsw-alias-state-error-primary)}",
-    ".jira-analyze-add{align-self:flex-start;margin:2px 0 12px 96px;padding:0;border:0;background:transparent;color:var(--dsw-alias-brand-primary);font:inherit;font-size:12px;line-height:18px;cursor:pointer}",
-    "@media (hover:hover){.jira-analyze-add:hover{text-decoration:underline}}",
     ".jira-analyze-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
     ".jira-analyze-skill{display:flex;align-items:center;min-width:0;margin-right:auto}",
-    ".jira-analyze-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-left:auto;padding-top:0;border-top:0}",
-    ".jira-analyze-actions .jira-menu-item{border:0.5px solid var(--dsw-alias-border-l1)}"
+    ".jira-analyze-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-left:auto;padding-top:0;border-top:0}"
   ].join("\n");
 
   // client/icons.js
@@ -1082,7 +1063,7 @@
   }
   function createJiraPanel(ctx, ui) {
     const { h, React, primitives } = ui;
-    const { Button, Pill, Tag } = primitives;
+    const { Button, FailureNotice, Input, Pill, Tag } = primitives;
     const { JiraGlyph } = makeIcons(ui);
     const { Field, StatusChip, Failure, Loading, MultiSelect } = makeComponents(ui);
     function ClampedValue({ text, expanded, onToggle, expandLabel, collapseLabel }) {
@@ -1635,29 +1616,15 @@
         return h(
           "div",
           { className: "jira-scroll" },
-          h(
-            "div",
-            { className: "jira-notice" },
-            h("div", { className: "jira-notice-title" }, translate("disconnected.title")),
-            h(
-              "div",
-              { className: "jira-notice-text" },
-              disconnectReason === "invalid-credentials" ? translate("disconnected.expired") : translate("disconnected.hint")
-            ),
-            h(
-              "div",
-              { className: "jira-actions" },
-              h(Button, {
-                variant: "ghost",
-                size: "sm",
-                disabled: listLoading !== null,
-                onClick: () => {
-                  const controller = new AbortController();
-                  void start(controller, true);
-                }
-              }, translate("refresh"))
-            )
-          )
+          h(FailureNotice, {
+            message: disconnectReason === "invalid-credentials" ? translate("disconnected.expired") : translate("disconnected.hint"),
+            retryLabel: translate("refresh"),
+            retryDisabled: listLoading !== null,
+            onRetry: () => {
+              const controller = new AbortController();
+              void start(controller, true);
+            }
+          })
         );
       }
       async function chooseSource(id) {
@@ -1768,9 +1735,8 @@
           return h(
             "div",
             { className: "jira-filter" },
-            h("input", {
-              className: "jira-control",
-              type: "text",
+            h(Input, {
+              className: "jira-input",
               value: query,
               spellCheck: false,
               "aria-label": translate("filter.label"),
@@ -1916,9 +1882,8 @@
             ) : null,
             !filtersOpen ? activeFilters.map((entry) => chip(entry.key, entry.label, entry.value)) : null
           ),
-          h("input", {
-            className: "jira-control jira-filter-text",
-            type: "text",
+          h(Input, {
+            className: "jira-input",
             value: filters.text,
             spellCheck: false,
             placeholder: translate("filters.textPlaceholder"),
@@ -1958,28 +1923,24 @@
       function renderList() {
         const issues = list === null ? [] : list.issues;
         const total = list === null ? 0 : list.total;
+        const metaTag = (tone, text, title) => h(
+          Tag,
+          { tone, className: "jira-meta-chip", title },
+          h("span", { className: "jira-meta-chip-text" }, text)
+        );
         const metaChips = (issue) => {
           const nodes = [];
           const versions = Array.isArray(issue.versions) ? issue.versions : [];
           const labels = Array.isArray(issue.labels) ? issue.labels : [];
           const versionsText = versions.join(", ");
           if (versionsText !== "") {
-            nodes.push(h("span", {
-              className: "jira-meta-chip",
-              title: `${translate("list.versions")}: ${versionsText}`
-            }, versionsText));
+            nodes.push(metaTag("neutral", versionsText, `${translate("list.versions")}: ${versionsText}`));
           }
           labels.slice(0, 2).forEach((label) => {
-            nodes.push(h("span", {
-              className: "jira-meta-chip jira-meta-chip-label",
-              title: `${translate("list.labels")}: ${label}`
-            }, `# ${label}`));
+            nodes.push(metaTag("info", `# ${label}`, `${translate("list.labels")}: ${label}`));
           });
           if (labels.length > 2) {
-            nodes.push(h("span", {
-              className: "jira-meta-chip",
-              title: `${translate("list.labels")}: ${labels.join(", ")}`
-            }, `+${labels.length - 2}`));
+            nodes.push(metaTag("neutral", `+${labels.length - 2}`, `${translate("list.labels")}: ${labels.join(", ")}`));
           }
           if (typeof issue.reporter === "string" && issue.reporter !== "") {
             nodes.push(h("span", {
@@ -1999,7 +1960,7 @@
           list !== null && issues.length === 0 && listLoading === null ? h("div", { className: "jira-empty" }, translate("list.empty")) : null,
           list === null ? null : h("ul", { className: "jira-list" }, issues.map((issue) => {
             const priorityName = issue.priority === null || issue.priority.name === "" ? translate("list.noPriority") : issue.priority.name;
-            const priorityClass = priorityName === translate("list.noPriority") ? "jira-meta-chip jira-meta-chip-none" : "jira-meta-chip jira-meta-chip-priority";
+            const priorityTone = priorityName === translate("list.noPriority") ? "quiet" : "neutral";
             return h(
               "li",
               { key: issue.key },
@@ -2024,7 +1985,7 @@
                   "span",
                   { className: "jira-row-meta" },
                   h(StatusChip, { status: issue.status, fallback: translate("list.unknownStatus") }),
-                  h("span", { className: priorityClass, title: priorityName }, priorityName),
+                  metaTag(priorityTone, priorityName, priorityName),
                   ...metaChips(issue)
                 )
               )
@@ -2349,12 +2310,13 @@
               { className: "jira-source-row" },
               h("span", { className: "jira-source-index" }, String(index + 1)),
               h("span", { className: "jira-source-label" }, translate("analyze.source")),
-              h("button", {
-                type: "button",
-                className: "jira-control jira-source-button",
+              h(Button, {
+                variant: "outline",
+                size: "sm",
+                className: "jira-source-button",
                 title: source.path || void 0,
                 onClick: () => void chooseSource(source.id)
-              }, h("span", { className: "jira-control-value" }, source.path || translate("analyze.sourceChoose"))),
+              }, h("span", { className: "jira-source-path" }, source.path || translate("analyze.sourceChoose"))),
               h("span", { className: "jira-source-label" }, translate("analyze.branch")),
               source.loading ? h("span", { className: "jira-hint jira-source-loading" }, translate("analyze.branchLoading")) : h(
                 "select",
@@ -2382,8 +2344,9 @@
               translate("analyze.branchFailed", { message: source.error?.message ?? "" })
             ) : null
           )),
-          h("button", {
-            type: "button",
+          h(Button, {
+            variant: "ghost",
+            size: "sm",
             className: "jira-analyze-add",
             onClick: () => setSources((current) => current.concat([blankSource()]))
           }, "+ " + translate("analyze.add")),
@@ -2410,21 +2373,21 @@
             h(
               "div",
               { className: "jira-analyze-actions" },
-              h("button", {
-                type: "button",
-                className: "jira-menu-item",
+              h(Button, {
+                variant: "outline",
+                size: "sm",
                 disabled: !analysisReady || sessionId === void 0,
                 onClick: () => void analyzeCurrent()
               }, analyzeBusy ? translate("analyze.running") : translate("analyze.current")),
-              h("button", {
-                type: "button",
-                className: "jira-menu-item",
+              h(Button, {
+                variant: "outline",
+                size: "sm",
                 disabled: !analysisReady,
                 onClick: analyzeNew
               }, translate("analyze.new")),
-              h("button", {
-                type: "button",
-                className: "jira-menu-item",
+              h(Button, {
+                variant: "outline",
+                size: "sm",
                 disabled: !analysisReady,
                 onClick: () => void copyPrompt()
               }, translate("analyze.copy"))
@@ -2671,10 +2634,10 @@
             locale: NS
           }, function JiraHeaderAction() {
             return h(
-              "button",
+              primitives.Button,
               {
-                type: "button",
-                className: "jira-header-button",
+                variant: "ghost",
+                size: "sm",
                 title: translate("title"),
                 onClick: () => {
                   try {

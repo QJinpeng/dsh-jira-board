@@ -50,7 +50,7 @@ function useLocaleId(ctx, React) {
  */
 export function createJiraPanel(ctx, ui) {
   const { h, React, primitives } = ui
-  const { Button, Pill, Tag } = primitives
+  const { Button, FailureNotice, Input, Pill, Tag } = primitives
   const { JiraGlyph } = makeIcons(ui)
   const { Field, StatusChip, Failure, Loading, MultiSelect } = makeComponents(ui)
 
@@ -692,22 +692,17 @@ export function createJiraPanel(ctx, ui) {
     /** @returns {React.ReactElement} the notice shown while no connection is usable. */
     function renderDisconnected() {
       return h('div', { className: 'jira-scroll' },
-        h('div', { className: 'jira-notice' },
-          h('div', { className: 'jira-notice-title' }, translate('disconnected.title')),
-          h('div', { className: 'jira-notice-text' },
-            disconnectReason === 'invalid-credentials'
-              ? translate('disconnected.expired')
-              : translate('disconnected.hint')),
-          h('div', { className: 'jira-actions' },
-            h(Button, {
-              variant: 'ghost', size: 'sm', disabled: listLoading !== null,
-              onClick: () => {
-                const controller = new AbortController()
-                void start(controller, true)
-              },
-            }, translate('refresh')),
-          ),
-        ),
+        h(FailureNotice, {
+          message: disconnectReason === 'invalid-credentials'
+            ? translate('disconnected.expired')
+            : translate('disconnected.hint'),
+          retryLabel: translate('refresh'),
+          retryDisabled: listLoading !== null,
+          onRetry: () => {
+            const controller = new AbortController()
+            void start(controller, true)
+          },
+        }),
       )
     }
 
@@ -851,8 +846,8 @@ export function createJiraPanel(ctx, ui) {
     function renderFilterBar() {
       if (advanced) {
         return h('div', { className: 'jira-filter' },
-          h('input', {
-            className: 'jira-control', type: 'text', value: query, spellCheck: false,
+          h(Input, {
+            className: 'jira-input', value: query, spellCheck: false,
             'aria-label': translate('filter.label'),
             placeholder: translate('filter.placeholder'),
             onChange: event => setQuery(event.target.value),
@@ -1016,8 +1011,8 @@ export function createJiraPanel(ctx, ui) {
             ? activeFilters.map(entry => chip(entry.key, entry.label, entry.value))
             : null,
         ),
-        h('input', {
-          className: 'jira-control jira-filter-text', type: 'text', value: filters.text, spellCheck: false,
+        h(Input, {
+          className: 'jira-input', value: filters.text, spellCheck: false,
           placeholder: translate('filters.textPlaceholder'), 'aria-label': translate('filters.text'),
           onChange: event => setFilters(current => ({ ...current, text: event.target.value })),
           onKeyDown: event => {
@@ -1060,28 +1055,30 @@ export function createJiraPanel(ctx, ui) {
        * @param {Record<string, unknown>} issue the issue record.
        * @returns {React.ReactElement[]} the metadata chips.
        */
+      /**
+       * One read-only metadata tag. DSH's shared tag owns the capsule, the
+       * type size and the palette; the text keeps its own ellipsis so a long
+       * value still fits the row.
+       * @param {string} tone the shared tag palette.
+       * @param {string} text the tag text.
+       * @param {string} title the full value for the tooltip.
+       * @returns {React.ReactElement} the tag.
+       */
+      const metaTag = (tone, text, title) => h(Tag, { tone, className: 'jira-meta-chip', title },
+        h('span', { className: 'jira-meta-chip-text' }, text))
       const metaChips = issue => {
         const nodes = []
         const versions = Array.isArray(issue.versions) ? issue.versions : []
         const labels = Array.isArray(issue.labels) ? issue.labels : []
         const versionsText = versions.join(', ')
         if (versionsText !== '') {
-          nodes.push(h('span', {
-            className: 'jira-meta-chip',
-            title: `${translate('list.versions')}: ${versionsText}`,
-          }, versionsText))
+          nodes.push(metaTag('neutral', versionsText, `${translate('list.versions')}: ${versionsText}`))
         }
         labels.slice(0, 2).forEach(label => {
-          nodes.push(h('span', {
-            className: 'jira-meta-chip jira-meta-chip-label',
-            title: `${translate('list.labels')}: ${label}`,
-          }, `# ${label}`))
+          nodes.push(metaTag('info', `# ${label}`, `${translate('list.labels')}: ${label}`))
         })
         if (labels.length > 2) {
-          nodes.push(h('span', {
-            className: 'jira-meta-chip',
-            title: `${translate('list.labels')}: ${labels.join(', ')}`,
-          }, `+${labels.length - 2}`))
+          nodes.push(metaTag('neutral', `+${labels.length - 2}`, `${translate('list.labels')}: ${labels.join(', ')}`))
         }
         if (typeof issue.reporter === 'string' && issue.reporter !== '') {
           nodes.push(h('span', {
@@ -1105,9 +1102,7 @@ export function createJiraPanel(ctx, ui) {
             const priorityName = issue.priority === null || issue.priority.name === ''
               ? translate('list.noPriority')
               : issue.priority.name
-            const priorityClass = priorityName === translate('list.noPriority')
-              ? 'jira-meta-chip jira-meta-chip-none'
-              : 'jira-meta-chip jira-meta-chip-priority'
+            const priorityTone = priorityName === translate('list.noPriority') ? 'quiet' : 'neutral'
             return h('li', { key: issue.key },
               h('button', { type: 'button', className: 'jira-row', onClick: () => void openIssue(issue.key) },
                 h('span', { className: 'jira-row-top' },
@@ -1121,7 +1116,7 @@ export function createJiraPanel(ctx, ui) {
                 ),
                 h('span', { className: 'jira-row-meta' },
                   h(StatusChip, { status: issue.status, fallback: translate('list.unknownStatus') }),
-                  h('span', { className: priorityClass, title: priorityName }, priorityName),
+                  metaTag(priorityTone, priorityName, priorityName),
                   ...metaChips(issue),
                 ),
               ),
@@ -1416,10 +1411,11 @@ export function createJiraPanel(ctx, ui) {
           h('div', { className: 'jira-source-row' },
             h('span', { className: 'jira-source-index' }, String(index + 1)),
             h('span', { className: 'jira-source-label' }, translate('analyze.source')),
-            h('button', {
-              type: 'button', className: 'jira-control jira-source-button', title: source.path || undefined,
+            h(Button, {
+              variant: 'outline', size: 'sm', className: 'jira-source-button',
+              title: source.path || undefined,
               onClick: () => void chooseSource(source.id),
-            }, h('span', { className: 'jira-control-value' }, source.path || translate('analyze.sourceChoose'))),
+            }, h('span', { className: 'jira-source-path' }, source.path || translate('analyze.sourceChoose'))),
             h('span', { className: 'jira-source-label' }, translate('analyze.branch')),
             source.loading
               ? h('span', { className: 'jira-hint jira-source-loading' }, translate('analyze.branchLoading'))
@@ -1445,8 +1441,8 @@ export function createJiraPanel(ctx, ui) {
               translate('analyze.branchFailed', { message: source.error?.message ?? '' }))
             : null,
         )),
-        h('button', {
-          type: 'button', className: 'jira-analyze-add',
+        h(Button, {
+          variant: 'ghost', size: 'sm', className: 'jira-analyze-add',
           onClick: () => setSources(current => current.concat([blankSource()])),
         }, '+ ' + translate('analyze.add')),
         skillLoading ? h('p', { className: 'jira-hint' }, translate('analyze.skillsLoading')) : null,
@@ -1470,16 +1466,16 @@ export function createJiraPanel(ctx, ui) {
               : null,
           ),
           h('div', { className: 'jira-analyze-actions' },
-            h('button', {
-              type: 'button', className: 'jira-menu-item', disabled: !analysisReady || sessionId === undefined,
+            h(Button, {
+              variant: 'outline', size: 'sm', disabled: !analysisReady || sessionId === undefined,
               onClick: () => void analyzeCurrent(),
             }, analyzeBusy ? translate('analyze.running') : translate('analyze.current')),
-            h('button', {
-              type: 'button', className: 'jira-menu-item', disabled: !analysisReady,
+            h(Button, {
+              variant: 'outline', size: 'sm', disabled: !analysisReady,
               onClick: analyzeNew,
             }, translate('analyze.new')),
-            h('button', {
-              type: 'button', className: 'jira-menu-item', disabled: !analysisReady,
+            h(Button, {
+              variant: 'outline', size: 'sm', disabled: !analysisReady,
               onClick: () => void copyPrompt(),
             }, translate('analyze.copy')),
           ),

@@ -109,9 +109,9 @@ window.__ModuleLoader__.load({
           order: -100,
           locale: NS,
         }, function JiraHeaderAction() {
-          return h('button', {
-            type: 'button',
-            className: 'jira-header-button',
+          return h(primitives.Button, {
+            variant: 'ghost',
+            size: 'sm',
             title: translate('title'),
             onClick: () => {
               try {
