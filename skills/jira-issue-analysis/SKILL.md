@@ -12,7 +12,8 @@ Analyze one Jira issue from its key, using live Jira data when a tool is availab
 
 1. If the `jira_issue` tool exists in this session, call it with the issue key (`key`), and `comments: 20` when the thread matters. It returns the live summary, description, comments, and attachment list.
 2. If the tool is unavailable, use the snapshot in the conversation and say that the write-up is based on a snapshot.
-3. Only read what the analysis needs. Do not fetch every issue in the project.
+3. Treat source paths and branches supplied from the Jira panel as read-only code roots. Inspect the named branches before searching. If a path is outside the current workspace, report that limitation and use only readable code.
+4. Only read what the analysis needs. Do not fetch every issue in the project.
 
 ## Analyze
 

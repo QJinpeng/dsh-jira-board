@@ -1,61 +1,63 @@
 # dsh-jira-board
 
-DeepSeek Harness（DSH）的 **Jira 面板**：在会话右侧栏打开一个 Jira 标签页，用项目、issue 类型、状态、优先级、经办人和全文搜索过滤 issue，点开一条查看描述与评论，并直接发表评论或执行状态流转。所有 Jira 请求由宿主进程通过 **Jira Server / Data Center REST API v2** 完成，PAT 只保存在 DSH 凭据存储里。
+English | [简体中文](README.zh.md)
 
-## 功能
+A **Jira panel** for DeepSeek Harness (DSH): open a Jira tab in the session's right sidebar, filter issues by project, issue type, status, priority, assignee and free text, open one to read its description, fields and comments, and comment, transition or hand the issue to an agent for analysis. Every Jira request runs in the host process through the **Jira Server / Data Center REST API v2**; the PAT stays in DSH's credential store.
 
-- **右侧栏标签页**：从右侧栏的「添加 / 指南」选择 **Jira** 打开；与会话布局一起保存。
-- **结构化过滤**（与 Jira 的筛选栏对应）：
-  - 项目（全部 / 单选项目，选项来自站点项目列表）
-  - Issue 类型（多选）
-  - 状态（多选）
-  - 优先级（多选）
-  - 经办人（当前用户 / 全部 / 指定 Jira 用户名）
-  - 包含文本（`text ~ "…"`，匹配摘要、描述与评论）
-  - 默认「指派给当前用户」，按最近更新排序；列表每页 50 条，可继续加载。
-- **高级模式**：切到「高级 JQL」后可以直接粘贴 JQL、现有筛选器 ID（`12345`）或筛选器链接（`.../issues/?filter=12345`）。
-- **issue 详情**：描述、状态、优先级、经办人、报告人、类型与最近 100 条评论。
-- **富文本渲染**：描述与评论使用 Jira 自己渲染的 HTML，经白名单清洗后显示加粗、颜色、列表、代码、表格、链接等；不执行任何脚本。
-- **附件**：详情页列出附件，图片直接内联预览，点击可查看原图或下载；附件内容由宿主用 PAT 代理，令牌不会下发到浏览器。
-- **分析**：详情页「分析」按钮可把 issue 交给 agent。提示词会要求 agent 先用 `skill` 工具加载内置的 `jira-issue-analysis` 技能，按技能步骤分析；需要实时数据时可调用只读工具 `jira_issue`（摘要、描述、评论、附件列表）。支持「在当前会话分析」「新建分析会话（预填提示词）」「复制提示词」。
+## Features
 
-## 技能与工具
+- **Right sidebar tab**: open it from the sidebar's *Add / Guide* list by choosing **Jira**; the tab is saved with the session layout.
+- **Structured filters** (the counterpart of Jira's own filter bar):
+  - Project, issue type, status and priority: **searchable multi-select dropdowns** whose options come from the site's metadata. Only one dropdown is open at a time, and options hidden by the search stay selected.
+  - The filters live in one wrapping row of chips — each chip carries its own name and current value — so the row reflows as the sidebar is resized.
+  - Assignee (current user / everyone / a named Jira user)
+  - Text search (`text ~ "…"`, matching summary, description and comments)
+  - *Unresolved only* is on by default, the default query is *assigned to the current user*, results are sorted by last update, and the list pages in 50 issues at a time.
+  - Each row shows status, priority, affects version, labels and reporter.
+- **Advanced mode**: switch to *Advanced JQL* to paste JQL, an existing filter id (`12345`) or a filter link (`.../issues/?filter=12345`).
+- **Issue detail**: fields are shown in a fixed order — assignee, reporter, type, status, priority, resolution, affects version, fix versions, components, labels, severity, reproducibility, problem description, defect type, delay reason, regression details, remark, due date, created date, planned ungroup time. Fields outside that list are not shown, empty fields hide their whole row, status, priority and severity use theme-coloured pills, long text is clamped to two lines and can be expanded, the custom field *问题描述* is one row of the field area while the standard description keeps its own section, and the latest 100 comments and all attachments are kept.
+- **Write actions**: comment on an issue from the detail page; the status field lists the workflow transitions your account may run, and picking a target status and confirming executes it (the transition itself is submitted only — Jira rejects it, with the reason shown, if the workflow requires fields the panel does not fill in).
+- **Rich text**: descriptions and comments use Jira's own rendered HTML, cleaned through an allow-list before display, so bold, colour, lists, code, tables and links survive; no script ever runs.
+- **Attachments**: the detail page lists attachments oldest-first, previews images inline, and lets you tick each one; the "select folder" button shows the folder you picked, and *Download selected* writes them to `<folder>/<issue key>/` with a *Downloading… percent* progress label (falling back to the browser's default download when folder selection is unsupported); zip / tar / tar.gz archives are unpacked afterwards. Attachment bytes are proxied by the host with the PAT, which never reaches the browser.
+- **Analysis**: the *Analysis* block under the comments hands the issue to an agent. The prompt asks the agent to load the built-in `jira-issue-analysis` skill with the `skill` tool and follow it; you can also pick extra installed skills to apply. One or more Git source folders can be selected, each with a local branch (read-only from `.git` by the host), and the prompt passes those paths and branches along. Live data comes from the read-only `jira_issue` tool (summary, description, comments, attachment list). *Analyse in this session*, *New analysis session (prompt prefilled)* and *Copy prompt* are all supported.
 
-- **内置技能 `jira-issue-analysis`**：宿主启动时通过 `ctx.skills.register` 注册（runtime 层），包含取数、问题分类、影响面、复现、代码定位、修复建议和输出模板；项目或用户目录里的同名技能按 DSH 的优先级覆盖它（项目 > runtime > 用户），方便团队定制。
-- **只读工具 `jira_issue`**：参数 `key`（如 `PROJ-123`）和可选的 `comments`（0–50，默认 10）；返回 issue 的摘要、描述、评论与附件列表。不会修改 Jira。
-- **写操作**：发表评论；执行该账号可用的工作流流转（仅提交流转本身，工作流要求但面板没填的字段会让 Jira 拒绝并显示原因）。
+## Skills and tools
 
-## 安装
+- **Built-in skill `jira-issue-analysis`**: registered at startup by the host through `ctx.skills.register` (runtime layer), covering data collection, issue classification, blast radius, reproduction, code location, fix suggestions and an output template. A skill of the same name in a project or user directory overrides it (project > runtime > user), so teams can customise it.
+- **Read-only tool `jira_issue`**: arguments `key` (e.g. `PROJ-123`) and optional `comments` (0–50, default 10); returns the issue's summary, description, comments and attachment list. It never modifies Jira.
+- **Write actions**: commenting; running the workflow transitions your account may use (the transition itself is submitted only — Jira rejects it, with the reason shown, if the workflow requires fields the panel does not fill in).
 
-从本地目录安装（开发 / 自用）：
+## Installation
+
+From a local directory (development / personal use):
 
 ```sh
 dsh plugin --profile desktop add /absolute/path/to/dsh-jira-board
 ```
 
-从 GitHub 或 npm 安装（发布后）：
+From GitHub or npm (once published):
 
 ```sh
 dsh plugin --profile desktop add github:QJinpeng/dsh-jira-board
 dsh plugin --profile desktop add dsh-jira-board
 ```
 
-桌面端使用 `desktop` profile；安装后重启 DSH 或刷新页面。
+The desktop app uses the `desktop` profile; restart DSH or refresh the page after installing.
 
-## 兼容性
+## Compatibility
 
-- 要求 DSH `^0.2.3-alpha.2` 或 `^0.3.0-0`（即 0.2.3-alpha.2 起的 0.2.x，以及 0.3.0 起的 0.3.x；已在 0.3.0-rc.4 上验证）。
-- 面板依赖 DSH 的右侧栏标签、会话标题栏插槽、`sessions` / `uiWorkspace` 客户端服务、`connection.fetch` 路由、`tools` 与 `skills` 注册；升级 DSH 前请确认这些接口仍然存在。
+- Requires DSH `^0.2.3-alpha.2` or `^0.3.0-0` (that is, 0.2.x from 0.2.3-alpha.2 on, and 0.3.x from 0.3.0 on; verified on 0.3.0-rc.4).
+- The panel relies on DSH's right-sidebar tabs, the session header slot, the `sessions` / `uiWorkspace` client services, the `connection.fetch` route, and the `tools` and `skills` registries; check that these still exist before upgrading DSH.
 
-## 首次连接
+## First connection
 
-1. 打开会话右侧栏，点「添加 / 指南」→ **Jira**；
-2. 填写 **Jira 地址**（例如 `https://jira.example.com`，也可以只写主机名）与 **个人访问令牌（PAT）**，点「保存并连接」；内网站点若走明文 HTTP，请带 `http://` 前缀填写（如 `http://jira.corp.local:8080`），不带协议的地址仍默认按 HTTPS 解析；
-3. 连接成功后即可用上面的过滤器查询；齿轮按钮可以轮换 PAT。
+1. Open the session's right sidebar and choose *Add / Guide* → **Jira**;
+2. Enter the **Jira address** (for example `https://jira.example.com`; a bare hostname works too) and a **personal access token (PAT)**, then press *Save and connect*. For an internal site served over plain HTTP, include the `http://` prefix (`http://jira.corp.local:8080`); an address without a scheme is still resolved as HTTPS;
+3. Once connected, the filters above are ready to use; the gear button rotates the PAT.
 
-## 默认过滤器
+## Default filter
 
-可以在 profile 的 `cordis.patch.yml` 里给 `dsh-jira-board` 行设置 `defaultJql`。面板打开（或连接成功）时会切到「高级 JQL」模式并直接运行这段查询；留空则使用默认的 `assignee = currentUser() ORDER BY updated DESC`。
+Set `defaultJql` on the `dsh-jira-board` row of the profile's `cordis.patch.yml`. The panel switches to *Advanced JQL* and runs that query when it opens (or right after connecting); leave it empty to use the default "assigned to the current user and unresolved" query.
 
 ```yaml
 - id: dsh-jira-board
@@ -64,41 +66,56 @@ dsh plugin --profile desktop add dsh-jira-board
     defaultJql: 'issuetype in (standardIssueTypes(), subTaskIssueTypes()) AND status in (Open, "In Progress") AND assignee = currentUser() ORDER BY priority DESC, updated DESC'
 ```
 
-## 凭据与安全
+## Credentials and security
 
-- PAT 保存在 DSH 凭据存储的 `dsh-jira-board/connection` 记录里，不会回传到浏览器，也不会出现在日志或错误文本中；
-- 明文 HTTP 站点需要显式填写 `http://` 前缀，此时 PAT 会以明文在网络上传输，仅建议用于可信的内网环境；能使用 HTTPS 时优先 HTTPS；
-- 宿主路由是共享 `/api` 通道上的精确 Fetch 路由（`/api/dsh-jira-board/rpc`），只接受本机所有者请求，并沿用 DSH 的 Host/Origin 校验；
-- 不会创建、编辑、删除、分配 issue；只发评论与流转。
+- The PAT lives in the `dsh-jira-board/connection` record of DSH's credential store; it is never sent back to the browser and never appears in logs or error text.
+- Plain-HTTP sites need an explicit `http://` prefix, and the PAT then travels in clear text — only use that on a trusted intranet, and prefer HTTPS wherever possible.
+- The host route is an exact fetch route on the shared `/api` channel (`/api/dsh-jira-board/rpc`); it accepts local-owner requests only and keeps DSH's Host/Origin checks.
+- The panel never creates, edits, deletes or assigns issues; it only posts comments and transitions.
 
-## 已知限制
+## Known limitations
 
-- 只支持 Jira Server / Data Center（REST v2）；Jira Cloud 的 v3 接口不在支持范围。
-- 评论按 Jira wiki 标记提交，面板不做富文本预览。
-- 过滤器暂不包含「更多」里的字段（如 resolution、sprint、label 等）；这类查询请用「高级 JQL」。
-- 已打开的标签随会话布局保存在浏览器本地存储中。
+- Jira Server / Data Center (REST v2) only; Jira Cloud's v3 API is out of scope.
+- Comments are submitted as Jira wiki markup; the panel does not render rich text preview.
+- The filter bar does not cover the fields under Jira's *More* (resolution, sprint, and the like); use *Advanced JQL* for those queries.
+- Automatic unpacking does not support zip64 or tar pax / long-name headers; such archives are skipped and kept as-is.
+- Open tabs are stored in the browser's local storage together with the session layout.
 
-## 发布
+## Release
 
 ```sh
+npm run build:client
 npm publish
 ```
 
-发布名为 `dsh-jira-board`；也可以在 DSH 插件索引里列出本仓库。仓库：<https://github.com/QJinpeng/dsh-jira-board>。
+The published package is named `dsh-jira-board`; this repository can also be listed in the DSH plugin index. Repository: <https://github.com/QJinpeng/dsh-jira-board>.
 
-本仓库最初 fork 自上游 <https://github.com/kikokikoTHU/dsh-my-jira>，现已脱离 fork 网络、独立维护，不再同步上游更新。原作者与上游贡献者的版权声明保留在 `LICENSE` 中。
+This repository was first forked from <https://github.com/kikokikoTHU/dsh-my-jira>; it now lives outside the fork network, is maintained independently and no longer tracks upstream changes. The original author's and upstream contributors' copyright notices are kept in `LICENSE`.
 
-> **命名说明**：仓库名、npm 包名、插件 id、宿主路由（`/api/dsh-jira-board/*`）与凭据存储键（`dsh-jira-board/connection`）统一为 `dsh-jira-board`。
+> **Naming**: the repository name, npm package name, plugin id, host route (`/api/dsh-jira-board/*`) and credential-store key (`dsh-jira-board/connection`) all use `dsh-jira-board`.
 >
-> **从 `dsh-my-jira` 升级**：插件 id 已变，DSH 会把它当成另一个插件——需要卸载旧的那个再装新的，否则右侧栏会同时出现两个面板。凭据存储的作用域也变了，旧的 `dsh-my-jira/connection` 记录不会再被读取，**要在新面板里重新填写一次 Jira 地址与 PAT**。
+> **Upgrading from `dsh-my-jira`**: the plugin id changed, so DSH treats it as a different plugin — uninstall the old one before installing this one, otherwise both panels appear in the sidebar. The credential scope changed too: the old `dsh-my-jira/connection` record is no longer read, so **you must enter the Jira address and PAT again in the new panel**.
 
-## 结构
+## Layout
 
 ```
-index.js            宿主半区：注册 /api/dsh-jira-board/rpc 路由
-lib/jira.js         Jira Server REST v2 客户端与字段映射
-lib/rpc.js          面板请求分发、过滤器到 JQL 的组装
-lib/connection.js   DSH 凭据存储中的站点 + PAT 记录
-client.js           浏览器半区：右侧栏标签、过滤栏、列表、详情、评论与流转
-cordis.patch.yml    bundle 层：挂载 dsh-jira-board 这一行
+index.js            Host half: registers the /api/dsh-jira-board/rpc and attachment routes, the jira_issue tool and the analysis skill
+lib/jira.js         Jira Server REST v2 client and field mapping
+lib/rpc.js          Panel request dispatch, filter-to-JQL assembly, branch reading
+lib/connection.js   Site + PAT record in DSH's credential store
+lib/git.js          Host-side read-only listing of local Git branches
+client/             Browser-half sources (one module per responsibility)
+  main.js           Entry: registers the tab, the slots and the teardown; bundled by esbuild into client.js
+  panel.js          Panel body: state, host reads and writes, list/detail/comment/transition/analysis rendering
+  components.js     Small components: fields, status pills, failure notice, loading row, multi-select popover
+  dictionaries.js   Chinese and English dictionaries; styles.js the panel stylesheet
+  host.js           callHost RPC with cancellation/error classification; i18n.js the translation fallback
+  format.js         Dates/relative time/bytes/text truncation; sanitize.js the HTML allow-list and attachment proxy
+  icons.js          The official Jira logo and square mark; unzip.js archive extraction
+client.js           Published browser half: the output of npm run build:client
+build-client.mjs    esbuild bundling script (React stays external, injected by the host)
+cordis.patch.yml    Bundle layer: mounts the dsh-jira-board row
+test/               Node's built-in test runner (unzip.test.mjs)
 ```
+
+The browser half is split by responsibility under `client/`; `client.js` is the bundle produced by `npm run build:client`, so rebuild it after editing `client/`. Run the tests with `npm test`.

@@ -192,6 +192,9 @@ function createAttachmentRoute(ctx) {
       headers.set('content-type', upstream.headers.get('content-type') ?? 'application/octet-stream')
       headers.set('content-disposition', `${download ? 'attachment' : 'inline'}; filename="${name}"`)
       headers.set('cache-control', 'private, max-age=300')
+      const length = upstream.headers.get('content-length')
+      const encoding = upstream.headers.get('content-encoding')
+      if (length !== null && (encoding === null || encoding === 'identity')) headers.set('content-length', length)
       return new Response(upstream.body, { status: 200, headers })
     },
   }
