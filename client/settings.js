@@ -114,7 +114,8 @@ export function createJiraSettings({ ctx, ui }) {
         available: true,
         writable: true,
         dirty: site !== stored || pat !== '',
-        invalid: site.trim() === '' || pat.trim() === '',
+        // Required fields are validated in save(); the async status load starts empty.
+        invalid: false,
         saving: busy,
         failed: false,
       },
@@ -139,7 +140,7 @@ export function createJiraSettings({ ctx, ui }) {
           overriddenLabel: '',
           resetLabel: '',
           invalidLabel: translate('setup.errorSite'),
-          invalid: site.trim() === '',
+          invalid: false,
           disabled: busy,
           onEdit: setSite,
         }),
